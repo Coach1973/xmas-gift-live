@@ -31,16 +31,22 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 .qr img{display:block;width:100%;height:auto}
 .shorturl{text-align:center;font-size:clamp(18px,5vw,44px);font-weight:900;overflow-wrap:anywhere;line-height:1.25}
 .hidden{display:none!important}.muted{color:#666}li{margin:6px 0}
+#identity{font-weight:900;text-align:center;padding:12px;border-radius:12px;background:#e8f5e9;font-size:24px;margin-top:10px}
+.proxyBox{background:#fff8e1;border:3px dashed #ef8f00;border-radius:16px;padding:16px;margin-top:16px}
+.groupPick button{font-size:30px;padding:18px 26px;border-radius:16px}
+.proxyTag{background:#ef8f00;color:#fff;border-radius:999px;padding:1px 12px;font-weight:900}
 </style></head><body>
 <div id="simBanner">⚠️ 模擬演練中，不是正式資料</div>
 <header><h1>🎄 聖誕禮物交換</h1><div>臺南市台南應用科技大學校友會・12 月 13 日晚上・大樹教練主持</div></header>
 <main>
 <div id="conn">連線檢查中…</div>
+<div id="identity"></div>
 <section class="card"><h2>你現在用的是哪個頁面？</h2><div class="row">
-<button data-role="leader" class="roleBtn on">👥 組長頁面</button>
+<button data-role="guest" class="roleBtn">⭐ 參加者評分</button>
+<button data-role="leader" class="roleBtn">👥 組長頁面</button>
 <button data-role="host" class="roleBtn red">🎤 主持人／主辦單位頁面</button>
 <button data-role="screen" class="roleBtn gold">📺 投影大螢幕</button></div>
-<p class="muted">組長頁面沒有人工輸入；人工輸入只在主持人／主辦單位頁面，由工作人員統一輸入。</p></section>
+<p class="muted">報到發號的人工輸入只在主持人／主辦單位頁面，由工作人員統一輸入。例外：不會掃碼的人可以找組長或主持人代打分數。</p></section>
 
 <section class="card"><h2>📱 掃碼進場</h2><div class="qr"><img alt="掃碼進場 QR Code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbwAAAG8AQMAAACffoKcAAAABlBMVEURERH////YdsArAAACDUlEQVR42u2cUWrEMAxERS/g+9/SN3DZxpbGMvsTCvLHC0vZZvN+wjAZyXJsvDu6AQICAgJ+A82PNj4fMz3/XPac98tG/7GXByDgy+OjyTaVO4Uq4n9+Oi9Dq4BVWnVTnf+2Py91g23DLXf9yl0FLNZqOjOf/mgV8FZf3Z74JtaKVgGvyaufh36Xkkr1TF4FLNdq6gN8+9AHAKzWqh7RCvCO1kqte7OLuwpYlle98HcjjQzQPabO72gVsMxXpwJNayvtBswiq1NbAVbnVfVSCagRBqTmQquA5VqdmlxnvGEVrrsuQKuAhRkgl1GaBzy1GloFrPfVeND76pW7qzQBltNyVwErayuvnvKKgOeBcF3uKmCFr7Y8IrhFAlnDQquA5b6aC/9jZnXru6JVwMK1AJlU8bCa3HUPCdxVwApfTYl0lVqbkveyC60CVmk172pZa1X+N5ItvgpYmAFMlqW6pUiwqZfaCvAGrQ4dTUlVP/utAC/qA6S9ADq5qq5LBgAsr61ivEq3BJ7FF/OrgIUZoOVRq5RUo9HamLUGLM4Ax3J/mlTBVwFvqa3cNnMroOed12gVsDYD6EqrvrwidrO2oZNXaBWwPK+mkj+aV2K89AEAb3nvShqyOjYGolXAW/oA4+i1+sWsWwFek1fzQ3/fOBBLBmgV8II+gJ7cVmAH86uAxVrlRcqAgICA/wf+Av48YeL+L6/8AAAAAElFTkSuQmCC"></div>
 <div class="shorturl">event.bymyway.com/curated/xmas-gift-live</div>
@@ -52,13 +58,32 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <div class="card"><h2>📺 五組即時進度（點一組放大，再點一次回來）</h2><div class="groups" id="screenGroups"></div></div>
 </section>
 
+<!-- GUEST / PARTICIPANT -->
+<section id="view-guest">
+<div class="card" style="border-color:#c62828"><h2>⭐ 拆完禮物了嗎？來打分數</h2>
+<p style="font-size:24px">往下捲到「公開評分」，選你的名字、填收到的禮物、打 0–100 分，按「我要打這一組的分數」就好。</p>
+<p style="font-size:24px"><b>掃不進來？拿禮物找你的組長或主持人，他們可以幫你打分。</b></p>
+<div style="text-align:center"><a href="#scoringCard"><button class="red" style="font-size:28px;padding:18px 32px">⭐ 直接去評分</button></a></div></div>
+</section>
+
 <!-- LEADER -->
 <section id="view-leader">
-<div class="card"><h2>👥 組長叫號</h2><div class="row" id="groupTabs"></div>
+<div class="card"><h2>👥 組長叫號</h2>
+<p style="font-size:26px;font-weight:900">先選你是哪一組：</p>
+<div class="row groupPick" id="groupTabs"></div>
+<p id="leaderGroupMsg" style="font-size:22px"></p>
 <div class="big" id="pairBig">還沒分組，請等主持人分組</div>
 <p style="text-align:center" id="pairProgress"></p>
 <div style="text-align:center"><button class="red" id="nextPair" style="font-size:30px;padding:18px 34px">下一個 ▶</button>
-<button class="gray" id="prevPair">◀ 上一個</button></div></div>
+<button class="gray" id="prevPair">◀ 上一個</button></div>
+<div class="proxyBox"><h3>🙋 代打分數（組長幫忙）</h3>
+<p>不會掃碼的人，拿禮物找組長或主持人代打。組長在這裡幫他打，分數一樣完全公開，會標示「代打」。</p>
+<div class="row"><label>打分的人 <select id="proxyLeaderScorer"></select></label>
+<label>禮物是誰給的 <select id="proxyLeaderGiver"></select></label></div>
+<div class="row"><input id="proxyLeaderGift" placeholder="他收到的禮物是什麼（必填）" style="flex:1;min-width:220px">
+<label>分數 <input id="proxyLeaderScore" type="number" min="0" max="100" value="80" style="width:110px"></label>
+<button class="gold" id="proxyLeaderSubmit" style="font-size:24px">組長代打送出</button></div>
+<p id="proxyLeaderMsg"></p></div></div>
 </section>
 
 <!-- HOST -->
@@ -89,10 +114,20 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <button class="gold" id="doRegroup">重新分組（用目前名單）</button>
 <button class="gray" id="doReset">歸零重新開始</button></div>
 <div class="groups" id="hostGroups"></div></div>
+
+<div class="card proxyBox"><h2>🙋 代打分數（主持人幫忙）</h2>
+<p>不會掃碼的人，拿禮物找組長或主持人代打。主持人在這裡幫他打，分數一樣完全公開，會標示「代打」。</p>
+<div class="row"><label>打分的人 <select id="proxyHostScorer"></select></label>
+<label>禮物是誰給的 <select id="proxyHostGiver"></select></label></div>
+<div class="row"><input id="proxyHostGift" placeholder="他收到的禮物是什麼（必填）" style="flex:1;min-width:220px">
+<label>分數 <input id="proxyHostScore" type="number" min="0" max="100" value="80" style="width:110px"></label>
+<button class="gold" id="proxyHostSubmit" style="font-size:24px">主持人代打送出</button></div>
+<p id="proxyHostMsg"></p></div>
 </section>
 
 <!-- SCORING -->
-<section class="card"><h2>⭐ 公開評分</h2>
+<section class="card" id="scoringCard"><h2>⭐ 公開評分</h2>
+<p style="font-size:24px"><b>掃不進來？拿禮物找你的組長或主持人，他們可以幫你打分。</b></p>
 <p>分數完全公開：誰打的、給誰的禮物、幾分、禮物是什麼，大家都看得到，就是趣味。</p>
 <div class="row"><label>我是 <select id="scorer"></select></label>
 <label>禮物是誰給的 <select id="giver"></select></label></div>
@@ -124,11 +159,15 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 const ROSTER=[{"code": "A001", "name": "王道平"}, {"code": "A002", "name": "吳幸芳"}, {"code": "A003", "name": "邱靜美"}, {"code": "A004", "name": "何玲錦"}, {"code": "A005", "name": "陳麗英"}, {"code": "A006", "name": "楊安琪"}, {"code": "A007", "name": "魏金枝"}, {"code": "A008", "name": "姚書菁"}, {"code": "A009", "name": "胡美旭"}, {"code": "A010", "name": "卓文惠"}, {"code": "A011", "name": "翁甄蔤"}, {"code": "A012", "name": "張淑貞"}, {"code": "A013", "name": "蕭夙珍"}, {"code": "A014", "name": "郭美吟"}, {"code": "A015", "name": "陳欣如"}, {"code": "A016", "name": "莊玉珠"}, {"code": "A017", "name": "劉慶華"}, {"code": "A018", "name": "王淑燕"}, {"code": "A019", "name": "曾柏諺"}, {"code": "A020", "name": "蘇雅汾"}, {"code": "A021", "name": "黃莎美"}, {"code": "A022", "name": "邱惠婷"}, {"code": "A023", "name": "邱春美"}, {"code": "A024", "name": "郭玉薇"}, {"code": "A025", "name": "郭椿華"}, {"code": "A026", "name": "李翠琴"}, {"code": "A027", "name": "吳品瑩"}, {"code": "A028", "name": "王璟淳"}, {"code": "A029", "name": "蔡俊杰"}, {"code": "A030", "name": "吳雅惠"}, {"code": "A031", "name": "陳佩君"}, {"code": "A032", "name": "邱秀金"}, {"code": "A033", "name": "蕭伊媚"}, {"code": "A034", "name": "黃淳鈺"}, {"code": "A035", "name": "黃琴雅"}, {"code": "A036", "name": "林榮發"}, {"code": "A037", "name": "郭冠毅"}, {"code": "A038", "name": "姜美英"}, {"code": "A039", "name": "陳慧芸"}, {"code": "A040", "name": "陳郁青"}, {"code": "A041", "name": "陳冠伶"}, {"code": "A042", "name": "羅純燕"}, {"code": "A043", "name": "簡妏軒"}, {"code": "A044", "name": "許晴雯"}, {"code": "A045", "name": "劉上維"}, {"code": "A046", "name": "何冠忻"}, {"code": "A047", "name": "郭晏蓁"}, {"code": "A048", "name": "許佑全"}, {"code": "A049", "name": "彭韻錚"}, {"code": "A050", "name": "戴郁玫"}, {"code": "B001", "name": "李春慧"}, {"code": "B002", "name": "蔡怡甄"}, {"code": "B003", "name": "陳秋娟"}, {"code": "B004", "name": "余婉綺"}, {"code": "B005", "name": "蔡筱薇"}, {"code": "B006", "name": "游景雯"}, {"code": "B007", "name": "邵婷雯"}, {"code": "B008", "name": "龔秀賢"}, {"code": "B009", "name": "許山本美道子"}, {"code": "B010", "name": "湯馥瑄"}, {"code": "B011", "name": "黃家祥"}, {"code": "B012", "name": "楊森"}, {"code": "B013", "name": "蔡麗青"}, {"code": "B014", "name": "吳采璇"}, {"code": "B015", "name": "謝念均"}, {"code": "B016", "name": "潘皓瑋"}, {"code": "B017", "name": "陳郁勻"}, {"code": "B018", "name": "陳心瑜"}, {"code": "B019", "name": "盧怡臻"}, {"code": "B020", "name": "郭俸忠"}, {"code": "B021", "name": "陳宗成"}, {"code": "B022", "name": "侯秀樺"}, {"code": "B023", "name": "洪如亭"}, {"code": "B024", "name": "薛富農"}, {"code": "B025", "name": "鄭雅尹"}, {"code": "B026", "name": "陳湘云"}, {"code": "B027", "name": "黃三豪"}, {"code": "B028", "name": "蘇芸萱"}, {"code": "B029", "name": "黃鈺婷"}, {"code": "B030", "name": "蘇芷筠"}, {"code": "B031", "name": "莊央姍"}, {"code": "B032", "name": "施伯宜"}, {"code": "B033", "name": "陳香水"}, {"code": "B034", "name": "郭怡蘭"}, {"code": "B035", "name": "王炳傑"}, {"code": "B036", "name": "侯玉玲"}, {"code": "B037", "name": "鄧淑芳"}, {"code": "B038", "name": "邱鈺雯"}, {"code": "B039", "name": "王佩茹"}, {"code": "B040", "name": "楊霖欣"}, {"code": "B041", "name": "王素鑾"}, {"code": "B042", "name": "邱麗仙"}, {"code": "B043", "name": "許鈺蘋"}, {"code": "B044", "name": "高懿萱"}, {"code": "B045", "name": "鄭雅真"}, {"code": "B046", "name": "黃凰綺"}, {"code": "B047", "name": "黃雅玲"}, {"code": "B048", "name": "謝百琪"}, {"code": "B049", "name": "鄭淑華"}, {"code": "B050", "name": "黃于庭"}, {"code": "B051", "name": "陳玉倖"}, {"code": "B052", "name": "林昱萱"}, {"code": "B053", "name": "王品涵"}, {"code": "B054", "name": "王碧蓉"}, {"code": "B055", "name": "吳郁萱"}, {"code": "B056", "name": "鍾岑書"}, {"code": "B057", "name": "王嘉蕾"}, {"code": "B058", "name": "李凰琴"}, {"code": "B059", "name": "馮麗真"}, {"code": "B060", "name": "柯子亙"}, {"code": "B061", "name": "王家駿"}, {"code": "B062", "name": "安桉"}, {"code": "B063", "name": "吳運書"}, {"code": "B064", "name": "王信宏"}, {"code": "B065", "name": "陳姉宜"}, {"code": "B066", "name": "張莉雪"}, {"code": "B067", "name": "張焜皓"}, {"code": "B068", "name": "李晶苹"}, {"code": "B069", "name": "葉承霖"}, {"code": "B070", "name": "陳煒慈"}, {"code": "B071", "name": "吳芷妍"}, {"code": "B072", "name": "曾悅慈"}, {"code": "B073", "name": "施幸妤"}, {"code": "B074", "name": "鄭琬夷"}, {"code": "B075", "name": "尤瑋芸"}, {"code": "B076", "name": "鄭詒薰"}, {"code": "B077", "name": "林憲鴻"}, {"code": "B078", "name": "曾順邦"}, {"code": "B079", "name": "李伊真"}, {"code": "B080", "name": "甘苡萱"}, {"code": "B081", "name": "陳芊卉"}, {"code": "B082", "name": "宋盈蓁"}, {"code": "B083", "name": "黃建升"}, {"code": "B084", "name": "林麗香"}, {"code": "B085", "name": "黃富媚"}, {"code": "B086", "name": "李佳育"}, {"code": "B087", "name": "陳品雅"}, {"code": "B088", "name": "朱嘉儀"}, {"code": "B089", "name": "黃友甯"}, {"code": "B090", "name": "葛湘渝"}, {"code": "B091", "name": "范淳詠"}, {"code": "B092", "name": "姜韋安"}, {"code": "B093", "name": "江玉婷"}, {"code": "B094", "name": "陳沛岺"}, {"code": "B095", "name": "林惠雯"}, {"code": "B096", "name": "曾智美"}, {"code": "B097", "name": "楊孟薰"}, {"code": "B098", "name": "陳孟珩"}, {"code": "B099", "name": "劉曉琳"}, {"code": "B100", "name": "邱錦秀"}, {"code": "B101", "name": "王佑文"}, {"code": "B102", "name": "林泓丞"}, {"code": "B103", "name": "金巧玲"}, {"code": "B104", "name": "楊志芳"}, {"code": "B105", "name": "吳泰良"}, {"code": "B106", "name": "郭怡淳"}, {"code": "B107", "name": "顏妙青"}, {"code": "B108", "name": "孫熙閑"}, {"code": "B109", "name": "薛郁慧"}, {"code": "B110", "name": "羅秀靖"}, {"code": "B111", "name": "許珮琪"}, {"code": "B112", "name": "許毓玲"}, {"code": "B113", "name": "王語蓁"}, {"code": "B114", "name": "徐翬伶"}, {"code": "B115", "name": "森岡彩侑"}, {"code": "B116", "name": "詹瑜珍"}, {"code": "B117", "name": "林治政"}, {"code": "B118", "name": "邱愛蘭"}, {"code": "B119", "name": "鄭淳珊"}, {"code": "B120", "name": "吳奕萱"}, {"code": "B121", "name": "許姵君"}, {"code": "B122", "name": "方姿惠"}, {"code": "B123", "name": "蘇慧雯"}, {"code": "B124", "name": "杜佩真"}, {"code": "B125", "name": "許琇雅"}, {"code": "B126", "name": "李妍羲"}, {"code": "B127", "name": "陳雅琪"}, {"code": "B128", "name": "陳宛妘"}, {"code": "B129", "name": "黃品絃"}, {"code": "B130", "name": "陳安妮"}, {"code": "B131", "name": "張如君"}, {"code": "B132", "name": "黃麟珍"}, {"code": "B133", "name": "蘇于倫"}, {"code": "B134", "name": "薛雅萍"}, {"code": "B135", "name": "林洧緹"}, {"code": "B136", "name": "鍾穗蘭"}, {"code": "B137", "name": "方蓓"}, {"code": "B138", "name": "林文靜"}, {"code": "B139", "name": "吳瑄芸"}, {"code": "B140", "name": "許芮綺"}, {"code": "B141", "name": "蕭意臻"}, {"code": "B142", "name": "林睿柔"}];
 const EVENT=new URLSearchParams(location.search).get('event')||'xmas-gift-1213', GKEYS=['A','B','C','D','E'];
 // keys arrive via URL hash (e.g. #hk=...&lk=...) and are stored only on this device
+let IDENTITY='';
 (function(){try{const h=new URLSearchParams(location.hash.replace(/^#/,''));const hk=h.get('hk'),lk=h.get('lk');
  if(hk)localStorage.setItem('gift_hk',hk); if(lk)localStorage.setItem('gift_lk',lk);
+ if(hk)IDENTITY='host'; else if(lk)IDENTITY='leader';
  if(hk||lk)history.replaceState(null,'',location.pathname+location.search);}catch(e){}})();
+if(!IDENTITY){try{if(localStorage.getItem('gift_hk')||localStorage.getItem('giftHostKey'))IDENTITY='host';
+ else if(localStorage.getItem('gift_lk'))IDENTITY='leader';}catch(e){}}
 let serverVer=-1, serverTs=0;
-let role='leader', curGroup='A', simulating=false, live=false, shareIdx=0, shareSec=60, shareTimerId=null;
+let role=IDENTITY||'guest', curGroup=(function(){try{const g=localStorage.getItem('gift_group');return['A','B','C','D','E'].includes(g)?g:'A'}catch(e){return'A'}})(), simulating=false, live=false, shareIdx=0, shareSec=60, shareTimerId=null;
 let S=emptyState(), scores=[];
 function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},phase:'checkin',lottery:{gift:'',count:0,winners:[]},nextPlate:1,updatedAt:0}}
 const $=id=>document.getElementById(id);
@@ -182,13 +221,16 @@ function toggle(name,lotteryOnly){
 function render(){
  $('simBanner').style.display=simulating?'block':'none';
  document.querySelectorAll('.roleBtn').forEach(b=>b.classList.toggle('on',b.dataset.role===role));
+ $('view-guest').classList.toggle('hidden',role!=='guest');
  $('view-leader').classList.toggle('hidden',role!=='leader');
  $('view-host').classList.toggle('hidden',role!=='host');
  $('view-screen').classList.toggle('hidden',role!=='screen');
  $('lotteryControls').style.display=role==='host'?'flex':'none';
+ $('identity').textContent=IDENTITY==='host'?'👑 你是主持人（可切換大螢幕／組長頁面）':IDENTITY==='leader'?'👥 你是組長（先選你是哪一組）':'⭐ 你是參加者（拆完禮物來打分數）';
+ $('leaderGroupMsg').textContent='你現在是 '+curGroup+' 隊組長，叫號和代打都以 '+curGroup+' 隊為主。選錯組，點上面正確的那一組就好。';
  // group tabs
- $('groupTabs').innerHTML=GKEYS.map(g=>`<button data-g="${g}" class="${g===curGroup?'on':''}">${g} 隊（${S.groups[GKEYS.indexOf(g)].length}人）</button>`).join('');
- document.querySelectorAll('#groupTabs button').forEach(b=>b.onclick=()=>{curGroup=b.dataset.g;render()});
+ $('groupTabs').innerHTML=GKEYS.map(g=>`<button data-g="${g}" class="${g===curGroup?'on':''}">${g} 隊<br><span style="font-size:20px">${S.groups[GKEYS.indexOf(g)].length} 人</span></button>`).join('');
+ document.querySelectorAll('#groupTabs button').forEach(b=>b.onclick=()=>{curGroup=b.dataset.g;try{localStorage.setItem('gift_group',curGroup)}catch(e){}render()});
  const pairs=S.pairs[curGroup]||[], rev=S.revealed[curGroup]||0;
  if(!pairs.length){$('pairBig').textContent='還沒分組，請等主持人分組';$('pairProgress').textContent=''}
  else if(rev===0){$('pairBig').textContent=curGroup+' 隊準備好了，按「下一個」開始叫號';$('pairProgress').textContent=`進度 0 / ${pairs.length} 組`}
@@ -218,10 +260,10 @@ function render(){
  $('counts').textContent=`名單共 ${ROSTER.length} 人＋來賓 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
  // scoring selects (keep selection)
  const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
- for(const id of['scorer','giver']){const sel=$(id),v=sel.value;
+ for(const id of['scorer','giver','proxyLeaderScorer','proxyLeaderGiver','proxyHostScorer','proxyHostGiver']){const sel=$(id),v=sel.value;
   sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${plateOf(n)} 號 ${esc(n)}${groupOf(n)?'（'+groupOf(n)+'隊）':''}</option>`).join('');
   if(names.includes(v))sel.value=v}
- $('scoreList').innerHTML=scores.length?scores.map(s=>`<li><b>${esc(s.scorer)}</b> 給 <b>${esc(s.giver)}</b> 的禮物打了 <b>${s.score} 分</b>，禮物是：${esc(s.gift)}</li>`).join(''):'<li>還沒有人打分</li>';
+ $('scoreList').innerHTML=scores.length?scores.map(s=>`<li><b>${esc(s.scorer)}</b> 給 <b>${esc(s.giver)}</b> 的禮物打了 <b>${s.score} 分</b>，禮物是：${esc(s.gift)}${s.proxy?` <span class="proxyTag">代打${s.proxy==='leader'?'・組長':s.proxy==='host'?'・主持人':''}</span>`:''}</li>`).join(''):'<li>還沒有人打分</li>';
  // lowest sharing
  const lows=GKEYS.map(g=>({g,low:lowest(g)})).filter(x=>x.low);
  if(lows.length){const{g,low}=lows[shareIdx%lows.length];
@@ -272,6 +314,27 @@ $('submitScore').onclick=async()=>{
   catch(e){live=false;scores.push(rec);render()}}
  $('scoreMsg').textContent=`已送出：${scorer} 給 ${giver} 的禮物 ${score} 分（${gift}），完全公開。`;
  $('giftName').value=''};
+function autoGiver(scorerId,giverId){const me=$(scorerId).value;
+ for(const g of GKEYS)for(const[a,b]of(S.pairs[g]||[])){
+  if(a===me){$(giverId).value=b;return} if(b===me){$(giverId).value=a;return}}}
+$('proxyLeaderScorer').onchange=()=>autoGiver('proxyLeaderScorer','proxyLeaderGiver');
+$('proxyHostScorer').onchange=()=>autoGiver('proxyHostScorer','proxyHostGiver');
+async function proxySubmit(prefix,proxy){
+ const scorer=$(prefix+'Scorer').value,giver=$(prefix+'Giver').value,
+  gift=$(prefix+'Gift').value.trim(),score=Number($(prefix+'Score').value),msg=$(prefix+'Msg');
+ if(!scorer||!giver)return msg.textContent='請先選打分的人、禮物是誰給的（要先分組發號）';
+ if(!gift)return msg.textContent='請填他收到的禮物是什麼';
+ if(!(score>=0&&score<=100))return msg.textContent='分數要在 0 到 100 之間';
+ const rec={scorer,giver,score,gift,proxy};
+ if(simulating){scores.push(rec);render()}
+ else{try{await api('/api/gift/score',{event:EVENT,...rec});live=true;await poll();
+   const m=scores.find(s=>s.scorer===scorer&&s.giver===giver&&s.score===score&&s.gift===gift&&!s.proxy);
+   if(m)m.proxy=proxy; else if(!scores.some(s=>s.scorer===scorer&&s.giver===giver&&s.score===score&&s.gift===gift))scores.push(rec);}
+  catch(e){live=false;scores.push(rec);render()}}
+ msg.textContent=`已代打送出：${scorer} 給 ${giver} 的禮物 ${score} 分（${gift}），完全公開，會標示代打。`;
+ $(prefix+'Gift').value='';render()}
+$('proxyLeaderSubmit').onclick=()=>proxySubmit('proxyLeader','leader');
+$('proxyHostSubmit').onclick=()=>proxySubmit('proxyHost','host');
 $('shareStart').onclick=()=>{clearInterval(shareTimerId);shareSec=60;render();
  shareTimerId=setInterval(()=>{if(shareSec>0){shareSec--;render()}else clearInterval(shareTimerId)},1000)};
 $('shareNext').onclick=()=>{shareIdx++;shareSec=60;clearInterval(shareTimerId);render()};
