@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聖誕禮物交換｜即時同步版</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;overflow-x:clip}
+body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:#fff8ec;color:#263238;font-size:20px;line-height:1.5}
+header{background:linear-gradient(135deg,#c62828,#2e7d32);color:#fff;text-align:center;padding:28px 16px}
+h1{font-size:clamp(32px,6vw,56px);margin:0}h2{font-size:clamp(26px,4vw,38px);margin:8px 0}h3{font-size:24px;margin:8px 0}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.card{background:#fff;border:2px solid #f0d9a8;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+button{font-size:20px;font-weight:700;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:#2e7d32;color:#fff;margin:4px}
+button.red{background:#c62828}button.gray{background:#607d8b}button.gold{background:#ef8f00}button.purple{background:#7b1fa2}
+button.on{outline:4px solid #ffd54f}
+input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10px;max-width:100%;margin:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font-size:clamp(30px,6vw,54px);font-weight:900;text-align:center;line-height:1.3}
+.plate{display:inline-block;background:#c62828;color:#fff;border-radius:999px;padding:2px 14px;font-weight:900}
+#conn{font-weight:900;text-align:center;padding:10px;border-radius:12px;background:#fff3cd}
+#conn.live{background:#d7f5d0}
+#simBanner{display:none;background:#7b1fa2;color:#fff;text-align:center;font-size:clamp(24px,5vw,40px);font-weight:900;padding:16px}
+.roster{max-height:520px;overflow:auto}
+.person{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 4px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.gcard{background:#fffdf5;border:3px solid #2e7d32;border-radius:16px;padding:16px;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.gcard.enlarged{grid-column:1/-1;font-size:26px;border-color:#c62828}
+.wheels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
+.wheel{background:radial-gradient(circle,#fff 55%,#ffe082);border:6px dashed #c62828;border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:900}
+.wheel .num{font-size:clamp(44px,8vw,72px);color:#c62828}
+.qr{width:min(340px,82vw);margin:12px auto;background:#fff;padding:10px;outline:3px solid #111}
+.qr img{display:block;width:100%;height:auto}
+.shorturl{text-align:center;font-size:clamp(18px,5vw,44px);font-weight:900;overflow-wrap:anywhere;line-height:1.25}
+.hidden{display:none!important}.muted{color:#666}li{margin:6px 0}
+</style></head><body>
+<div id="simBanner">⚠️ 模擬演練中，不是正式資料</div>
+<header><h1>🎄 聖誕禮物交換</h1><div>臺南市台南應用科技大學校友會・12 月 13 日晚上・大樹教練主持</div></header>
+<main>
+<div id="conn">連線檢查中…</div>
+<section class="card"><h2>你現在用的是哪個頁面？</h2><div class="row">
+<button data-role="leader" class="roleBtn on">👥 組長頁面</button>
+<button data-role="host" class="roleBtn red">🎤 主持人／主辦單位頁面</button>
+<button data-role="screen" class="roleBtn gold">📺 投影大螢幕</button></div>
+<p class="muted">組長頁面沒有人工輸入；人工輸入只在主持人／主辦單位頁面，由工作人員統一輸入。</p></section>
+
+<section class="card"><h2>📱 掃碼進場</h2><div class="qr"><img alt="掃碼進場 QR Code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbwAAAG8AQMAAACffoKcAAAABlBMVEURERH////YdsArAAACDUlEQVR42u2cUWrEMAxERS/g+9/SN3DZxpbGMvsTCvLHC0vZZvN+wjAZyXJsvDu6AQICAgJ+A82PNj4fMz3/XPac98tG/7GXByDgy+OjyTaVO4Uq4n9+Oi9Dq4BVWnVTnf+2Py91g23DLXf9yl0FLNZqOjOf/mgV8FZf3Z74JtaKVgGvyaufh36Xkkr1TF4FLNdq6gN8+9AHAKzWqh7RCvCO1kqte7OLuwpYlle98HcjjQzQPabO72gVsMxXpwJNayvtBswiq1NbAVbnVfVSCagRBqTmQquA5VqdmlxnvGEVrrsuQKuAhRkgl1GaBzy1GloFrPfVeND76pW7qzQBltNyVwErayuvnvKKgOeBcF3uKmCFr7Y8IrhFAlnDQquA5b6aC/9jZnXru6JVwMK1AJlU8bCa3HUPCdxVwApfTYl0lVqbkveyC60CVmk172pZa1X+N5ItvgpYmAFMlqW6pUiwqZfaCvAGrQ4dTUlVP/utAC/qA6S9ADq5qq5LBgAsr61ivEq3BJ7FF/OrgIUZoOVRq5RUo9HamLUGLM4Ax3J/mlTBVwFvqa3cNnMroOed12gVsDYD6EqrvrwidrO2oZNXaBWwPK+mkj+aV2K89AEAb3nvShqyOjYGolXAW/oA4+i1+sWsWwFek1fzQ3/fOBBLBmgV8II+gJ7cVmAH86uAxVrlRcqAgICA/wf+Av48YeL+L6/8AAAAAElFTkSuQmCC"></div>
+<div class="shorturl">event.bymyway.com/curated/xmas-gift-live</div>
+<p style="text-align:center">掃不到 QR Code 就打上面這個網址</p>
+<p style="text-align:center" class="muted">短網址 tinyurl.com/xmas-gift-1213（舊公開版）</p></section>
+
+<!-- SCREEN -->
+<section id="view-screen" class="hidden">
+<div class="card"><h2>📺 五組即時進度（點一組放大，再點一次回來）</h2><div class="groups" id="screenGroups"></div></div>
+</section>
+
+<!-- LEADER -->
+<section id="view-leader">
+<div class="card"><h2>👥 組長叫號</h2><div class="row" id="groupTabs"></div>
+<div class="big" id="pairBig">還沒分組，請等主持人分組</div>
+<p style="text-align:center" id="pairProgress"></p>
+<div style="text-align:center"><button class="red" id="nextPair" style="font-size:30px;padding:18px 34px">下一個 ▶</button>
+<button class="gray" id="prevPair">◀ 上一個</button></div></div>
+</section>
+
+<!-- HOST -->
+<section id="view-host" class="hidden">
+<div class="card" style="border-color:#7b1fa2"><h2>🎭 模擬演練</h2>
+<div class="row"><label>模擬人數 <input id="simCount" type="number" value="100" min="10" max="192" style="width:110px"></label>
+<button class="purple" id="simFull">▶ 一次跑完整流程</button>
+<button class="purple" id="simGift">🎁 只模擬交換禮物</button>
+<button class="purple" id="simLottery">🎡 只模擬抽獎</button>
+<button class="purple" id="simAgain">↺ 再模擬一次</button>
+<button class="gray" id="simEnd">⏹ 結束模擬、回到正式</button></div></div>
+
+<div class="card"><h2>🔑 鑰匙（只存這台裝置，不寫進頁面）</h2>
+<p class="muted">目前房間（event）：<b id="roomName"></b></p>
+<div class="row"><input id="hostKey" type="password" placeholder="主持人鑰匙" autocomplete="off">
+<input id="leaderKey" type="password" placeholder="組長鑰匙" autocomplete="off">
+<button id="saveKey">存起來</button><span id="keyState" class="muted"></span></div>
+<p class="muted">鑰匙也可以放在網址 # 後面帶進來，頁面會自動存到這台裝置。</p></div>
+
+<div class="card"><h2>📝 報到發號（工作人員人工輸入）</h2>
+<p id="counts"></p>
+<div class="row"><input id="search" placeholder="搜尋姓名或編號" style="flex:1;min-width:200px">
+<input id="guestName" placeholder="來賓姓名（手動新增）"><button id="addGuest">新增來賓並發號</button></div>
+<div class="roster" id="rosterList"></div></div>
+
+<div class="card"><h2>🎲 分組</h2><div class="row">
+<button class="red" id="doGroup">隨機分 5 組＋配對</button>
+<button class="gold" id="doRegroup">重新分組（用目前名單）</button>
+<button class="gray" id="doReset">歸零重新開始</button></div>
+<div class="groups" id="hostGroups"></div></div>
+</section>
+
+<!-- SCORING -->
+<section class="card"><h2>⭐ 公開評分</h2>
+<p>分數完全公開：誰打的、給誰的禮物、幾分、禮物是什麼，大家都看得到，就是趣味。</p>
+<div class="row"><label>我是 <select id="scorer"></select></label>
+<label>禮物是誰給的 <select id="giver"></select></label></div>
+<div class="row"><input id="giftName" placeholder="我收到的禮物是什麼（必填）" style="flex:1;min-width:220px">
+<label>分數 <input id="scoreVal" type="number" min="0" max="100" value="80" style="width:110px"></label>
+<button class="red" id="submitScore" style="font-size:24px">我要打這一組的分數</button></div>
+<p id="scoreMsg"></p><h3>公開分數清單</h3><ul id="scoreList"></ul></section>
+
+<!-- LOWEST SHARING -->
+<section class="card"><h2>🏆 各組最低分分享</h2><div class="big" id="lowestBig">還沒有分數</div>
+<div class="big" id="shareTimer">01:00</div>
+<div style="text-align:center"><button id="shareStart">開始分享倒數</button>
+<button class="gold" id="shareNext">下一組 ▶</button></div></section>
+
+<!-- LOTTERY -->
+<section class="card"><h2>🎡 輪盤抽獎（認存根聯，可代領）</h2>
+<p>沒參加交換禮物的人也可以登記抽獎；先離開的人把存根聯留給朋友，誰拿存根聯誰領獎。</p>
+<div class="row" id="lotteryControls"><input id="lotGift" placeholder="贊助禮物名稱">
+<label>共 <input id="lotCount" type="number" min="1" value="8" style="width:100px"> 份</label>
+<button class="red" id="drawBtn" style="font-size:26px">四個輪盤同時開獎</button>
+<button class="gray" id="lotClear">清除中獎、重新抽</button></div>
+<div class="wheels" id="wheels"></div>
+<h3>中獎名單</h3><ul id="winnerList"></ul>
+<p class="big">憑存根聯領獎，可代領</p></section>
+
+<footer class="card" style="text-align:center">本網頁由 Muse AI 製作<br>出品人 大樹教練</footer>
+</main>
+<script>
+const ROSTER=[{"code": "A001", "name": "王道平"}, {"code": "A002", "name": "吳幸芳"}, {"code": "A003", "name": "邱靜美"}, {"code": "A004", "name": "何玲錦"}, {"code": "A005", "name": "陳麗英"}, {"code": "A006", "name": "楊安琪"}, {"code": "A007", "name": "魏金枝"}, {"code": "A008", "name": "姚書菁"}, {"code": "A009", "name": "胡美旭"}, {"code": "A010", "name": "卓文惠"}, {"code": "A011", "name": "翁甄蔤"}, {"code": "A012", "name": "張淑貞"}, {"code": "A013", "name": "蕭夙珍"}, {"code": "A014", "name": "郭美吟"}, {"code": "A015", "name": "陳欣如"}, {"code": "A016", "name": "莊玉珠"}, {"code": "A017", "name": "劉慶華"}, {"code": "A018", "name": "王淑燕"}, {"code": "A019", "name": "曾柏諺"}, {"code": "A020", "name": "蘇雅汾"}, {"code": "A021", "name": "黃莎美"}, {"code": "A022", "name": "邱惠婷"}, {"code": "A023", "name": "邱春美"}, {"code": "A024", "name": "郭玉薇"}, {"code": "A025", "name": "郭椿華"}, {"code": "A026", "name": "李翠琴"}, {"code": "A027", "name": "吳品瑩"}, {"code": "A028", "name": "王璟淳"}, {"code": "A029", "name": "蔡俊杰"}, {"code": "A030", "name": "吳雅惠"}, {"code": "A031", "name": "陳佩君"}, {"code": "A032", "name": "邱秀金"}, {"code": "A033", "name": "蕭伊媚"}, {"code": "A034", "name": "黃淳鈺"}, {"code": "A035", "name": "黃琴雅"}, {"code": "A036", "name": "林榮發"}, {"code": "A037", "name": "郭冠毅"}, {"code": "A038", "name": "姜美英"}, {"code": "A039", "name": "陳慧芸"}, {"code": "A040", "name": "陳郁青"}, {"code": "A041", "name": "陳冠伶"}, {"code": "A042", "name": "羅純燕"}, {"code": "A043", "name": "簡妏軒"}, {"code": "A044", "name": "許晴雯"}, {"code": "A045", "name": "劉上維"}, {"code": "A046", "name": "何冠忻"}, {"code": "A047", "name": "郭晏蓁"}, {"code": "A048", "name": "許佑全"}, {"code": "A049", "name": "彭韻錚"}, {"code": "A050", "name": "戴郁玫"}, {"code": "B001", "name": "李春慧"}, {"code": "B002", "name": "蔡怡甄"}, {"code": "B003", "name": "陳秋娟"}, {"code": "B004", "name": "余婉綺"}, {"code": "B005", "name": "蔡筱薇"}, {"code": "B006", "name": "游景雯"}, {"code": "B007", "name": "邵婷雯"}, {"code": "B008", "name": "龔秀賢"}, {"code": "B009", "name": "許山本美道子"}, {"code": "B010", "name": "湯馥瑄"}, {"code": "B011", "name": "黃家祥"}, {"code": "B012", "name": "楊森"}, {"code": "B013", "name": "蔡麗青"}, {"code": "B014", "name": "吳采璇"}, {"code": "B015", "name": "謝念均"}, {"code": "B016", "name": "潘皓瑋"}, {"code": "B017", "name": "陳郁勻"}, {"code": "B018", "name": "陳心瑜"}, {"code": "B019", "name": "盧怡臻"}, {"code": "B020", "name": "郭俸忠"}, {"code": "B021", "name": "陳宗成"}, {"code": "B022", "name": "侯秀樺"}, {"code": "B023", "name": "洪如亭"}, {"code": "B024", "name": "薛富農"}, {"code": "B025", "name": "鄭雅尹"}, {"code": "B026", "name": "陳湘云"}, {"code": "B027", "name": "黃三豪"}, {"code": "B028", "name": "蘇芸萱"}, {"code": "B029", "name": "黃鈺婷"}, {"code": "B030", "name": "蘇芷筠"}, {"code": "B031", "name": "莊央姍"}, {"code": "B032", "name": "施伯宜"}, {"code": "B033", "name": "陳香水"}, {"code": "B034", "name": "郭怡蘭"}, {"code": "B035", "name": "王炳傑"}, {"code": "B036", "name": "侯玉玲"}, {"code": "B037", "name": "鄧淑芳"}, {"code": "B038", "name": "邱鈺雯"}, {"code": "B039", "name": "王佩茹"}, {"code": "B040", "name": "楊霖欣"}, {"code": "B041", "name": "王素鑾"}, {"code": "B042", "name": "邱麗仙"}, {"code": "B043", "name": "許鈺蘋"}, {"code": "B044", "name": "高懿萱"}, {"code": "B045", "name": "鄭雅真"}, {"code": "B046", "name": "黃凰綺"}, {"code": "B047", "name": "黃雅玲"}, {"code": "B048", "name": "謝百琪"}, {"code": "B049", "name": "鄭淑華"}, {"code": "B050", "name": "黃于庭"}, {"code": "B051", "name": "陳玉倖"}, {"code": "B052", "name": "林昱萱"}, {"code": "B053", "name": "王品涵"}, {"code": "B054", "name": "王碧蓉"}, {"code": "B055", "name": "吳郁萱"}, {"code": "B056", "name": "鍾岑書"}, {"code": "B057", "name": "王嘉蕾"}, {"code": "B058", "name": "李凰琴"}, {"code": "B059", "name": "馮麗真"}, {"code": "B060", "name": "柯子亙"}, {"code": "B061", "name": "王家駿"}, {"code": "B062", "name": "安桉"}, {"code": "B063", "name": "吳運書"}, {"code": "B064", "name": "王信宏"}, {"code": "B065", "name": "陳姉宜"}, {"code": "B066", "name": "張莉雪"}, {"code": "B067", "name": "張焜皓"}, {"code": "B068", "name": "李晶苹"}, {"code": "B069", "name": "葉承霖"}, {"code": "B070", "name": "陳煒慈"}, {"code": "B071", "name": "吳芷妍"}, {"code": "B072", "name": "曾悅慈"}, {"code": "B073", "name": "施幸妤"}, {"code": "B074", "name": "鄭琬夷"}, {"code": "B075", "name": "尤瑋芸"}, {"code": "B076", "name": "鄭詒薰"}, {"code": "B077", "name": "林憲鴻"}, {"code": "B078", "name": "曾順邦"}, {"code": "B079", "name": "李伊真"}, {"code": "B080", "name": "甘苡萱"}, {"code": "B081", "name": "陳芊卉"}, {"code": "B082", "name": "宋盈蓁"}, {"code": "B083", "name": "黃建升"}, {"code": "B084", "name": "林麗香"}, {"code": "B085", "name": "黃富媚"}, {"code": "B086", "name": "李佳育"}, {"code": "B087", "name": "陳品雅"}, {"code": "B088", "name": "朱嘉儀"}, {"code": "B089", "name": "黃友甯"}, {"code": "B090", "name": "葛湘渝"}, {"code": "B091", "name": "范淳詠"}, {"code": "B092", "name": "姜韋安"}, {"code": "B093", "name": "江玉婷"}, {"code": "B094", "name": "陳沛岺"}, {"code": "B095", "name": "林惠雯"}, {"code": "B096", "name": "曾智美"}, {"code": "B097", "name": "楊孟薰"}, {"code": "B098", "name": "陳孟珩"}, {"code": "B099", "name": "劉曉琳"}, {"code": "B100", "name": "邱錦秀"}, {"code": "B101", "name": "王佑文"}, {"code": "B102", "name": "林泓丞"}, {"code": "B103", "name": "金巧玲"}, {"code": "B104", "name": "楊志芳"}, {"code": "B105", "name": "吳泰良"}, {"code": "B106", "name": "郭怡淳"}, {"code": "B107", "name": "顏妙青"}, {"code": "B108", "name": "孫熙閑"}, {"code": "B109", "name": "薛郁慧"}, {"code": "B110", "name": "羅秀靖"}, {"code": "B111", "name": "許珮琪"}, {"code": "B112", "name": "許毓玲"}, {"code": "B113", "name": "王語蓁"}, {"code": "B114", "name": "徐翬伶"}, {"code": "B115", "name": "森岡彩侑"}, {"code": "B116", "name": "詹瑜珍"}, {"code": "B117", "name": "林治政"}, {"code": "B118", "name": "邱愛蘭"}, {"code": "B119", "name": "鄭淳珊"}, {"code": "B120", "name": "吳奕萱"}, {"code": "B121", "name": "許姵君"}, {"code": "B122", "name": "方姿惠"}, {"code": "B123", "name": "蘇慧雯"}, {"code": "B124", "name": "杜佩真"}, {"code": "B125", "name": "許琇雅"}, {"code": "B126", "name": "李妍羲"}, {"code": "B127", "name": "陳雅琪"}, {"code": "B128", "name": "陳宛妘"}, {"code": "B129", "name": "黃品絃"}, {"code": "B130", "name": "陳安妮"}, {"code": "B131", "name": "張如君"}, {"code": "B132", "name": "黃麟珍"}, {"code": "B133", "name": "蘇于倫"}, {"code": "B134", "name": "薛雅萍"}, {"code": "B135", "name": "林洧緹"}, {"code": "B136", "name": "鍾穗蘭"}, {"code": "B137", "name": "方蓓"}, {"code": "B138", "name": "林文靜"}, {"code": "B139", "name": "吳瑄芸"}, {"code": "B140", "name": "許芮綺"}, {"code": "B141", "name": "蕭意臻"}, {"code": "B142", "name": "林睿柔"}];
+const EVENT=new URLSearchParams(location.search).get('event')||'xmas-gift-1213', GKEYS=['A','B','C','D','E'];
+// keys arrive via URL hash (e.g. #hk=...&lk=...) and are stored only on this device
+(function(){try{const h=new URLSearchParams(location.hash.replace(/^#/,''));const hk=h.get('hk'),lk=h.get('lk');
+ if(hk)localStorage.setItem('gift_hk',hk); if(lk)localStorage.setItem('gift_lk',lk);
+ if(hk||lk)history.replaceState(null,'',location.pathname+location.search);}catch(e){}})();
+let serverVer=-1, serverTs=0;
+let role='leader', curGroup='A', simulating=false, live=false, shareIdx=0, shareSec=60, shareTimerId=null;
+let S=emptyState(), scores=[];
+function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},phase:'checkin',lottery:{gift:'',count:0,winners:[]},nextPlate:1,updatedAt:0}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plateOf=n=>S.participants[n]?S.participants[n].plate:'?';
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function hostKey(){return localStorage.getItem('gift_hk')||localStorage.getItem('giftHostKey')||''}
+function leaderKey(){return localStorage.getItem('gift_lk')||''}
+function setConn(){const el=$('conn');el.className=live?'live':'';el.id='conn';
+ el.textContent=simulating?'🎭 模擬演練中（本機，不寫入正式資料）':live?'🟢 即時連線中：各組進度同步':'🟡 本機模式（後端未連線）：這台自己運作，連上後自動同步';}
+async function api(path,body,auth){
+ const h={'Content-Type':'application/json'};
+ if(auth==='leader'){if(leaderKey())h['X-Leader-Key']=leaderKey();else if(hostKey())h['X-Host-Key']=hostKey()}
+ else if(auth==='host'&&hostKey())h['X-Host-Key']=hostKey();
+ const r=await fetch(path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw new Error(r.status); return r.json().catch(()=>({}));
+}
+async function poll(){
+ if(simulating){setConn();return}
+ try{const d=await api('/api/gift/state?event='+encodeURIComponent(EVENT));live=true;
+  const ver=(d&&typeof d.ver==='number')?d.ver:null, ts=(d&&d.ts)||0;
+  const newer=ver!==null?ver>serverVer:ts>serverTs;
+  if(d&&newer){if(ver!==null)serverVer=ver;serverTs=ts;
+   if(d.state&&d.state.participants)S=Object.assign(emptyState(),d.state);
+   if(Array.isArray(d.scores))scores=d.scores;}
+ }catch(e){live=false}
+ setConn();render();
+}
+async function save(auth){
+ S.updatedAt=Date.now();render();
+ if(simulating)return;
+ try{await api('/api/gift/state',{event:EVENT,state:S},auth||'host');live=true;await poll()}
+ catch(e){live=false;setConn();render()}
+}
+function groupOf(name){for(let i=0;i<5;i++)if(S.groups[i].includes(name))return GKEYS[i];return''}
+function lowest(g){const inG=scores.filter(s=>!g||groupOf(s.scorer)===g||groupOf(s.giver)===g);
+ return inG.length?inG.reduce((a,b)=>b.score<a.score?b:a):null}
+function makePairs(members){const m=shuffle(members),p=[];
+ for(let i=0;i+1<m.length;i+=2)p.push([m[i],m[i+1]]);
+ if(m.length%2===1&&m.length>=3){const last=m[m.length-1];p.push([last,m[0]]);p.push([last,m[1]])}
+ return p}
+function doGrouping(){const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
+ const sh=shuffle(names);S.groups=[[],[],[],[],[]];
+ sh.forEach((n,i)=>S.groups[i%5].push(n));
+ GKEYS.forEach((g,i)=>{S.pairs[g]=makePairs(S.groups[i]);S.revealed[g]=0});
+ S.phase='grouped';save()}
+function toggle(name,lotteryOnly){
+ if(S.participants[name]){delete S.participants[name]}
+ else{S.participants[name]={plate:S.nextPlate++,lotteryOnly:!!lotteryOnly}}
+ save()}
+function render(){
+ $('simBanner').style.display=simulating?'block':'none';
+ document.querySelectorAll('.roleBtn').forEach(b=>b.classList.toggle('on',b.dataset.role===role));
+ $('view-leader').classList.toggle('hidden',role!=='leader');
+ $('view-host').classList.toggle('hidden',role!=='host');
+ $('view-screen').classList.toggle('hidden',role!=='screen');
+ $('lotteryControls').style.display=role==='host'?'flex':'none';
+ // group tabs
+ $('groupTabs').innerHTML=GKEYS.map(g=>`<button data-g="${g}" class="${g===curGroup?'on':''}">${g} 隊（${S.groups[GKEYS.indexOf(g)].length}人）</button>`).join('');
+ document.querySelectorAll('#groupTabs button').forEach(b=>b.onclick=()=>{curGroup=b.dataset.g;render()});
+ const pairs=S.pairs[curGroup]||[], rev=S.revealed[curGroup]||0;
+ if(!pairs.length){$('pairBig').textContent='還沒分組，請等主持人分組';$('pairProgress').textContent=''}
+ else if(rev===0){$('pairBig').textContent=curGroup+' 隊準備好了，按「下一個」開始叫號';$('pairProgress').textContent=`進度 0 / ${pairs.length} 組`}
+ else{const[a,b]=pairs[Math.min(rev,pairs.length)-1];
+  $('pairBig').innerHTML=`<span class="plate">${plateOf(a)} 號</span> ${esc(a)} ⇄ <span class="plate">${plateOf(b)} 號</span> ${esc(b)}`;
+  $('pairProgress').textContent=`${curGroup} 隊進度 ${Math.min(rev,pairs.length)} / ${pairs.length} 組`}
+ // screen + host groups
+ const ghtml=GKEYS.map((g,i)=>{const low=lowest(g),sc=scores.filter(s=>groupOf(s.scorer)===g).length;
+  return`<div class="gcard" data-g="${g}"><h3>${g} 隊・${S.groups[i].length} 人</h3>
+  <div>已揭曉 ${(S.revealed[g]||0)} / ${(S.pairs[g]||[]).length} 組</div><div>已評分 ${sc} 人</div>
+  <div>目前最低分：${low?esc(low.scorer)+' 給 '+esc(low.giver)+' 的禮物 '+low.score+' 分（'+esc(low.gift)+'）':'還沒有'}</div>
+  <div>${S.groups[i].map(n=>`<span class="plate">${plateOf(n)}</span> ${esc(n)}`).join('<br>')}</div></div>`}).join('');
+ $('screenGroups').innerHTML=ghtml;$('hostGroups').innerHTML=ghtml;
+ document.querySelectorAll('#screenGroups .gcard').forEach(c=>c.onclick=()=>c.classList.toggle('enlarged'));
+ // roster
+ const q=($('search').value||'').trim();
+ const guests=Object.keys(S.participants).filter(n=>S.participants[n].guest).map(n=>({code:'來賓',name:n}));
+ const all=[...ROSTER,...guests].filter(p=>!q||p.name.includes(q)||p.code.includes(q.toUpperCase()));
+ $('rosterList').innerHTML=all.map(p=>{const st=S.participants[p.name];
+  return`<div class="person"><span>${esc(p.code)}　<b>${esc(p.name)}</b> ${st?`<span class="plate">${st.plate} 號</span>${st.lotteryOnly?'（只抽獎）':''}`:''}</span>
+  <span><button data-t="${esc(p.name)}" class="${st&&!st.lotteryOnly?'red':'gray'}">${st&&!st.lotteryOnly?'取消參加':'參加發號'}</button>
+  <button data-l="${esc(p.name)}" class="gold">${st&&st.lotteryOnly?'取消抽獎登記':'只登記抽獎'}</button></span></div>`}).join('');
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>toggle(b.dataset.t,false));
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>toggle(b.dataset.l,true));
+ const part=Object.values(S.participants).filter(p=>!p.lotteryOnly).length;
+ const lot=Object.keys(S.participants).length;
+ $('counts').textContent=`名單共 ${ROSTER.length} 人＋來賓 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
+ // scoring selects (keep selection)
+ const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
+ for(const id of['scorer','giver']){const sel=$(id),v=sel.value;
+  sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${plateOf(n)} 號 ${esc(n)}${groupOf(n)?'（'+groupOf(n)+'隊）':''}</option>`).join('');
+  if(names.includes(v))sel.value=v}
+ $('scoreList').innerHTML=scores.length?scores.map(s=>`<li><b>${esc(s.scorer)}</b> 給 <b>${esc(s.giver)}</b> 的禮物打了 <b>${s.score} 分</b>，禮物是：${esc(s.gift)}</li>`).join(''):'<li>還沒有人打分</li>';
+ // lowest sharing
+ const lows=GKEYS.map(g=>({g,low:lowest(g)})).filter(x=>x.low);
+ if(lows.length){const{g,low}=lows[shareIdx%lows.length];
+  $('lowestBig').innerHTML=`${g} 隊最低分<br>${esc(low.scorer)} 給 ${esc(low.giver)} 的禮物<br>${low.score} 分・${esc(low.gift)}`}
+ else $('lowestBig').textContent='還沒有分數';
+ $('shareTimer').textContent=String(Math.floor(shareSec/60)).padStart(2,'0')+':'+String(shareSec%60).padStart(2,'0');
+ // lottery
+ const byPlate={};Object.entries(S.participants).forEach(([n,p])=>byPlate[p.plate]=n);
+ const w=S.lottery.winners||[];
+ $('wheels').innerHTML=[0,1,2,3].map(i=>{const plate=w[w.length-(w.length%4||4)+i];
+  return`<div class="wheel"><div class="num">${plate??'？'}</div><div>${plate?esc(byPlate[plate]||'')+'<br>'+esc(S.lottery.gift||''):''}</div></div>`}).join('');
+ $('winnerList').innerHTML=w.length?w.map(plate=>`<li><span class="plate">${plate} 號</span> <b>${esc(byPlate[plate]||'')}</b>・${esc(S.lottery.gift||'')}・憑存根聯領獎，可代領</li>`).join(''):'<li>還沒開獎</li>';
+ if($('lotGift').value!==S.lottery.gift&&document.activeElement!==$('lotGift'))$('lotGift').value=S.lottery.gift||'';
+ if(document.activeElement!==$('lotCount'))$('lotCount').value=S.lottery.count||8;
+ $('roomName').textContent=EVENT;
+ $('keyState').textContent='主持人鑰匙：'+(hostKey()?'已存':'未存')+'／組長鑰匙：'+(leaderKey()?'已存':'未存');
+ setConn();
+}
+// events
+document.querySelectorAll('.roleBtn').forEach(b=>b.onclick=()=>{role=b.dataset.role;render()});
+$('nextPair').onclick=()=>{const p=S.pairs[curGroup]||[];if((S.revealed[curGroup]||0)<p.length){S.revealed[curGroup]++;save('leader')}};
+$('prevPair').onclick=()=>{if((S.revealed[curGroup]||0)>0){S.revealed[curGroup]--;save('leader')}};
+$('search').oninput=render;
+$('addGuest').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填來賓姓名');
+ if(S.participants[n])return alert('這個人已經有號碼牌了');
+ S.participants[n]={plate:S.nextPlate++,lotteryOnly:false,guest:true};$('guestName').value='';save()};
+$('saveKey').onclick=()=>{const hk=$('hostKey').value.trim(),lk=$('leaderKey').value.trim();
+ if(hk)localStorage.setItem('gift_hk',hk); if(lk)localStorage.setItem('gift_lk',lk);
+ $('hostKey').value='';$('leaderKey').value='';render();poll()};
+$('doGroup').onclick=doGrouping;$('doRegroup').onclick=doGrouping;
+$('doReset').onclick=async()=>{if(!confirm('歸零重新開始？分組、號碼牌、分數、中獎全部清除，回到 192 人未參加。'))return;
+ S=emptyState();scores=[];shareIdx=0;shareSec=60;render();
+ if(simulating)return;
+ try{await api('/api/gift/reset',{event:EVENT},'host');live=true;serverVer=-1;serverTs=0;await poll()}
+ catch(e){try{await api('/api/gift/state',{event:EVENT,state:S},'host');live=true;await poll()}
+  catch(e2){live=false;setConn();render()}}};
+$('scorer').onchange=()=>{const me=$('scorer').value;
+ for(const g of GKEYS)for(const[a,b]of(S.pairs[g]||[])){
+  if(a===me){$('giver').value=b;return} if(b===me){$('giver').value=a;return}}};
+$('submitScore').onclick=async()=>{
+ const scorer=$('scorer').value,giver=$('giver').value,gift=$('giftName').value.trim(),score=Number($('scoreVal').value);
+ if(!scorer||!giver)return $('scoreMsg').textContent='請先選你是誰、禮物是誰給的（要先分組發號）';
+ if(!gift)return $('scoreMsg').textContent='請填收到的禮物是什麼';
+ if(!(score>=0&&score<=100))return $('scoreMsg').textContent='分數要在 0 到 100 之間';
+ const rec={scorer,giver,score,gift};
+ if(simulating){scores.push(rec);render()}
+ else{try{await api('/api/gift/score',{event:EVENT,...rec});live=true;await poll()}
+  catch(e){live=false;scores.push(rec);render()}}
+ $('scoreMsg').textContent=`已送出：${scorer} 給 ${giver} 的禮物 ${score} 分（${gift}），完全公開。`;
+ $('giftName').value=''};
+$('shareStart').onclick=()=>{clearInterval(shareTimerId);shareSec=60;render();
+ shareTimerId=setInterval(()=>{if(shareSec>0){shareSec--;render()}else clearInterval(shareTimerId)},1000)};
+$('shareNext').onclick=()=>{shareIdx++;shareSec=60;clearInterval(shareTimerId);render()};
+$('drawBtn').onclick=()=>{
+ S.lottery.gift=$('lotGift').value.trim()||'贊助禮物';S.lottery.count=Number($('lotCount').value)||0;
+ const pool=Object.values(S.participants).map(p=>p.plate).filter(p=>!S.lottery.winners.includes(p));
+ const n=Math.min(4,pool.length,Math.max(0,S.lottery.count-S.lottery.winners.length));
+ if(n<=0)return alert('沒有可抽的人了，或禮物份數已抽完');
+ const picked=shuffle(pool).slice(0,n);
+ let ticks=0;const iv=setInterval(()=>{ticks++;
+  document.querySelectorAll('.wheel .num').forEach(el=>el.textContent=pool[Math.floor(Math.random()*pool.length)]);
+  if(ticks>12){clearInterval(iv);S.lottery.winners.push(...picked);save()}},100)};
+$('lotClear').onclick=()=>{S.lottery.winners=[];save()};
+// simulation (local only, never writes backend)
+function simSetup(count){simulating=true;S=emptyState();scores=[];shareIdx=0;shareSec=60;
+ shuffle(ROSTER).slice(0,count).forEach(p=>S.participants[p.name]={plate:S.nextPlate++,lotteryOnly:false});
+ doGroupingLocal()}
+function doGroupingLocal(){const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
+ const sh=shuffle(names);S.groups=[[],[],[],[],[]];sh.forEach((n,i)=>S.groups[i%5].push(n));
+ GKEYS.forEach((g,i)=>{S.pairs[g]=makePairs(S.groups[i]);S.revealed[g]=S.pairs[g].length});S.phase='grouped'}
+const SIM_GIFTS=['保溫杯','聖誕圍巾','茶包禮盒','香氛蠟燭','桌遊','咖啡豆','護手霜','筆記本'];
+function simScores(){scores=[];for(const g of GKEYS)for(const[a,b]of S.pairs[g]){
+ scores.push({scorer:a,giver:b,score:15+Math.floor(Math.random()*86),gift:SIM_GIFTS[Math.floor(Math.random()*SIM_GIFTS.length)]})}}
+function simDraw(){S.lottery={gift:'模擬贊助禮物',count:8,winners:shuffle(Object.values(S.participants).map(p=>p.plate)).slice(0,4)}}
+let lastSim='full';
+function runSim(kind){lastSim=kind;const c=Math.min(192,Math.max(10,Number($('simCount').value)||100));
+ simSetup(c);
+ if(kind==='full'||kind==='gift')simScores();
+ if(kind==='full'||kind==='lottery')simDraw();
+ if(kind==='lottery'){S.groups=[[],[],[],[],[]];S.pairs={A:[],B:[],C:[],D:[],E:[]};S.revealed={A:0,B:0,C:0,D:0,E:0};scores=[]}
+ role='host';render()}
+$('simFull').onclick=()=>runSim('full');
+$('simGift').onclick=()=>runSim('gift');
+$('simLottery').onclick=()=>runSim('lottery');
+$('simAgain').onclick=()=>runSim(lastSim);
+$('simEnd').onclick=()=>{simulating=false;S=emptyState();scores=[];shareIdx=0;shareSec=60;render();poll()};
+render();poll();setInterval(poll,2500);
+</script></body></html>
