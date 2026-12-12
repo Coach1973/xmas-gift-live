@@ -98,8 +98,18 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 
 <div class="card"><h2>📝 報到發號（工作人員人工輸入）</h2>
 <p id="counts"></p>
-<div class="row"><input id="search" placeholder="搜尋姓名或編號" style="flex:1;min-width:200px">
-<input id="guestName" placeholder="來賓姓名（手動新增）"><button id="addGuest">新增來賓並發號</button></div>
+<div class="row"><input id="search" placeholder="搜尋姓名或編號" style="flex:1;min-width:200px"></div>
+<h3>👨‍👩‍👧 家屬／來賓登記（不在 192 名單裡的人，預留 50 個名額）</h3>
+<p id="guestCount" style="font-weight:900"></p>
+<p>每位簽到的人都發一張抽獎券、給一個號碼牌。有帶禮物的參加交換，沒帶禮物的只登記抽獎；先離開的人把存根聯留給朋友，憑存根聯代領。</p>
+<div class="row"><input id="guestName" placeholder="家屬／來賓姓名" style="flex:1;min-width:200px"></div>
+<div class="row"><button id="addGuestGift">🎁 有帶禮物：參加交換＋發號</button>
+<button class="gold" id="addGuestLottery">🎡 沒帶禮物：只登記抽獎＋發號</button></div>
+<p style="margin-bottom:4px"><b>批次登記</b>（簽到表拍照辨識後，一行一個姓名貼進來）：</p>
+<textarea id="guestBatch" rows="5" placeholder="一行一個姓名，例如：&#10;王小明&#10;李小華" style="width:100%;font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10px;box-sizing:border-box"></textarea>
+<div class="row"><button id="addBatchGift">🎁 批次：全部有帶禮物＋發號</button>
+<button class="gold" id="addBatchLottery">🎡 批次：全部只登記抽獎＋發號</button></div>
+<p id="guestMsg" style="font-weight:900"></p>
 <div class="roster" id="rosterList"></div></div>
 
 <div class="card"><h2>🎲 分組</h2><div class="row">
@@ -229,7 +239,7 @@ function doGrouping(){const names=Object.keys(S.participants).filter(n=>!S.parti
  S.phase='grouped';save()}
 function toggle(name,lotteryOnly){
  if(S.participants[name]){delete S.participants[name]}
- else{S.participants[name]={plate:S.nextPlate++,lotteryOnly:!!lotteryOnly}}
+ else{S.participants[name]={plate:S.nextPlate++,lotteryOnly:!!lotteryOnly,guest:!ROSTER.some(p=>p.name===name)}}
  save()}
 function render(){
  $('simBanner').style.display=simulating?'block':'none';
@@ -260,7 +270,7 @@ function render(){
  document.querySelectorAll('#screenGroups .gcard').forEach(c=>c.onclick=()=>c.classList.toggle('enlarged'));
  // roster
  const q=($('search').value||'').trim();
- const guests=Object.keys(S.participants).filter(n=>S.participants[n].guest).map(n=>({code:'來賓',name:n}));
+ const guests=Object.keys(S.participants).filter(n=>S.participants[n].guest).map(n=>({code:'家屬',name:n}));
  const all=[...ROSTER,...guests].filter(p=>!q||p.name.includes(q)||p.code.includes(q.toUpperCase()));
  $('rosterList').innerHTML=all.map(p=>{const st=S.participants[p.name];
   return`<div class="person"><span>${esc(p.code)}　<b>${esc(p.name)}</b> ${st?`<span class="plate">${st.plate} 號</span>${st.lotteryOnly?'（只抽獎）':''}`:''}</span>
@@ -270,7 +280,8 @@ function render(){
  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>toggle(b.dataset.l,true));
  const part=Object.values(S.participants).filter(p=>!p.lotteryOnly).length;
  const lot=Object.keys(S.participants).length;
- $('counts').textContent=`名單共 ${ROSTER.length} 人＋來賓 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
+ $('counts').textContent=`名單 ${ROSTER.length} 人＋家屬 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
+ $('guestCount').textContent=`已登記家屬 ${guests.length} 人（預留 50${guests.length>50?'，已超過預留名額，照樣可以繼續登記':''}）`;
  // scoring: 1.先選隊 2.我是誰 3.禮物是誰送的（只列該隊的人，約 20 人）
  if(scoreTeam&&!S.groups[GKEYS.indexOf(scoreTeam)].length)scoreTeam='';
  if(!scoreTeam&&role==='leader'&&S.groups[GKEYS.indexOf(curGroup)].length)scoreTeam=curGroup;
@@ -307,9 +318,20 @@ document.querySelectorAll('.roleBtn').forEach(b=>b.onclick=()=>{role=b.dataset.r
 $('nextPair').onclick=()=>{const p=S.pairs[curGroup]||[];const cur=S.revealed[curGroup]||0;if(cur<p.length)patchReveal(curGroup,cur+1)};
 $('prevPair').onclick=()=>{const cur=S.revealed[curGroup]||0;if(cur>0)patchReveal(curGroup,cur-1)};
 $('search').oninput=render;
-$('addGuest').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填來賓姓名');
- if(S.participants[n])return alert('這個人已經有號碼牌了');
- S.participants[n]={plate:S.nextPlate++,lotteryOnly:false,guest:true};$('guestName').value='';save()};
+function uniqueGuestName(n){if(!S.participants[n]&&!ROSTER.some(p=>p.name===n))return n;
+ let i=2;while(S.participants[`${n}（家屬${i}）`]||ROSTER.some(p=>p.name===`${n}（家屬${i}）`))i++;return`${n}（家屬${i}）`}
+function addGuests(names,lotteryOnly){const added=[];
+ for(const raw of names){const n=raw.trim();if(!n)continue;
+  const name=uniqueGuestName(n);
+  S.participants[name]={plate:S.nextPlate++,lotteryOnly:!!lotteryOnly,guest:true};added.push(name)}
+ return added}
+function guestDone(added,lotteryOnly){$('guestMsg').textContent=added.length?`✅ 已登記 ${added.length} 人（${lotteryOnly?'只抽獎':'參加交換'}）：${added.map(n=>S.participants[n].plate+' 號 '+n).join('、')}`:'沒有登記到人，請先填姓名';save()}
+$('addGuestGift').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填家屬／來賓姓名');
+ const a=addGuests([n],false);$('guestName').value='';guestDone(a,false)};
+$('addGuestLottery').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填家屬／來賓姓名');
+ const a=addGuests([n],true);$('guestName').value='';guestDone(a,true)};
+$('addBatchGift').onclick=()=>{const a=addGuests($('guestBatch').value.split(/\r?\n/),false);if(a.length)$('guestBatch').value='';guestDone(a,false)};
+$('addBatchLottery').onclick=()=>{const a=addGuests($('guestBatch').value.split(/\r?\n/),true);if(a.length)$('guestBatch').value='';guestDone(a,true)};
 $('saveKey').onclick=()=>{const hk=$('hostKey').value.trim(),lk=$('leaderKey').value.trim();
  if(hk)localStorage.setItem('gift_hk',hk); if(lk)localStorage.setItem('gift_lk',lk);
  $('hostKey').value='';$('leaderKey').value='';render();poll()};
