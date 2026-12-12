@@ -60,7 +60,7 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <!-- GUEST / PARTICIPANT -->
 <section id="view-guest">
 <div class="card" style="border-color:#c62828"><h2>⭐ 拆完禮物了嗎？來打分數</h2>
-<p style="font-size:24px">往下捲到「公開評分」，選你的名字、填收到的禮物、打 0–100 分，按「我要打這一組的分數」就好。</p>
+<p style="font-size:24px">往下捲到「公開評分」：先選你是哪一隊、再選你是誰、禮物是誰送的，填收到的禮物、打 0–100 分，按「我要打這一組的分數」就好。</p>
 <p style="font-size:24px"><b>掃不進來？拿禮物找你的組長或主持人，他們可以幫你打分。</b></p>
 <div style="text-align:center"><a href="#scoringCard"><button class="red" style="font-size:28px;padding:18px 32px">⭐ 直接去評分</button></a></div></div>
 </section>
@@ -116,8 +116,10 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <section class="card" id="scoringCard"><h2>⭐ 公開評分</h2>
 <p style="font-size:24px"><b>自己掃碼打，或不會掃碼拿禮物找組長／主持人幫你打，都在這裡打，全部公開。</b></p>
 <p>分數完全公開：誰打的、給誰的禮物、幾分、禮物是什麼，大家都看得到，就是趣味。</p>
-<div class="row"><label>我是 <select id="scorer"></select></label>
-<label>禮物是誰給的 <select id="giver"></select></label></div>
+<p style="font-size:24px;margin-bottom:4px"><b>1. 先選我是哪一隊</b></p>
+<div class="row" id="scoreTeams"></div>
+<div class="row"><label><b>2. 我是誰</b> <select id="scorer"></select></label>
+<label><b>3. 禮物是誰送的</b> <select id="giver"></select></label></div>
 <div class="row"><input id="giftName" placeholder="我收到的禮物是什麼（必填）" style="flex:1;min-width:220px">
 <label>分數 <input id="scoreVal" type="number" min="0" max="100" value="80" style="width:110px"></label>
 <button class="red" id="submitScore" style="font-size:24px">我要打這一組的分數</button></div>
@@ -154,6 +156,7 @@ let IDENTITY='';
 if(!IDENTITY){try{if(localStorage.getItem('gift_hk')||localStorage.getItem('giftHostKey'))IDENTITY='host';
  else if(localStorage.getItem('gift_lk'))IDENTITY='leader';}catch(e){}}
 let serverVer=-1, serverTs=0;
+let scoreTeam='', scoreReset=false;
 let role=IDENTITY||'guest', curGroup=(function(){try{const g=localStorage.getItem('gift_group');return['A','B','C','D','E'].includes(g)?g:'A'}catch(e){return'A'}})(), simulating=false, live=false, shareIdx=0, shareSec=60, shareTimerId=null;
 let S=emptyState(), scores=[];
 function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},reveal_A:0,reveal_B:0,reveal_C:0,reveal_D:0,reveal_E:0,phase:'checkin',lottery:{gift:'',count:0,winners:[]},nextPlate:1,updatedAt:0}}
@@ -240,7 +243,7 @@ function render(){
  $('leaderGroupMsg').textContent='你現在是 '+curGroup+' 隊組長，叫號和評分都以 '+curGroup+' 隊為主。選錯組，點上面正確的那一組就好。';
  // group tabs
  $('groupTabs').innerHTML=GKEYS.map(g=>`<button data-g="${g}" class="${g===curGroup?'on':''}">${g} 隊<br><span style="font-size:20px">${S.groups[GKEYS.indexOf(g)].length} 人</span></button>`).join('');
- document.querySelectorAll('#groupTabs button').forEach(b=>b.onclick=()=>{curGroup=b.dataset.g;try{localStorage.setItem('gift_group',curGroup)}catch(e){}render()});
+ document.querySelectorAll('#groupTabs button').forEach(b=>b.onclick=()=>{curGroup=b.dataset.g;scoreTeam=curGroup;scoreReset=true;try{localStorage.setItem('gift_group',curGroup)}catch(e){}render()});
  const pairs=S.pairs[curGroup]||[], rev=S.revealed[curGroup]||0;
  if(!pairs.length){$('pairBig').textContent='還沒分組，請等主持人分組';$('pairProgress').textContent=''}
  else if(rev===0){$('pairBig').textContent=curGroup+' 隊準備好了，按「下一個」開始叫號';$('pairProgress').textContent=`進度 0 / ${pairs.length} 組`}
@@ -268,11 +271,18 @@ function render(){
  const part=Object.values(S.participants).filter(p=>!p.lotteryOnly).length;
  const lot=Object.keys(S.participants).length;
  $('counts').textContent=`名單共 ${ROSTER.length} 人＋來賓 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
- // scoring selects (keep selection)
- const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
- for(const id of['scorer','giver']){const sel=$(id),v=sel.value;
-  sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${plateOf(n)} 號 ${esc(n)}${groupOf(n)?'（'+groupOf(n)+'隊）':''}</option>`).join('');
-  if(names.includes(v))sel.value=v}
+ // scoring: 1.先選隊 2.我是誰 3.禮物是誰送的（只列該隊的人，約 20 人）
+ if(scoreTeam&&!S.groups[GKEYS.indexOf(scoreTeam)].length)scoreTeam='';
+ if(!scoreTeam&&role==='leader'&&S.groups[GKEYS.indexOf(curGroup)].length)scoreTeam=curGroup;
+ $('scoreTeams').innerHTML=GKEYS.map((g,i)=>`<button data-st="${g}" class="${g===scoreTeam?'on':''}" ${S.groups[i].length?'':'disabled style="opacity:.4"'}>${g} 隊<br><span style="font-size:20px">${S.groups[i].length} 人</span></button>`).join('');
+ document.querySelectorAll('#scoreTeams button').forEach(b=>b.onclick=()=>{if(scoreTeam!==b.dataset.st){scoreTeam=b.dataset.st;scoreReset=true;render()}});
+ const members=scoreTeam?S.groups[GKEYS.indexOf(scoreTeam)].filter(n=>S.participants[n]&&!S.participants[n].lotteryOnly):[];
+ for(const id of['scorer','giver']){const sel=$(id),v=scoreReset?'':sel.value;
+  sel.disabled=!scoreTeam;
+  sel.innerHTML=`<option value="">${scoreTeam?(id==='scorer'?'請選你是誰':'請選禮物是誰送的'):'先選你是哪一隊'}</option>`
+   +members.map(n=>`<option value="${esc(n)}">${plateOf(n)} 號 ${esc(n)}</option>`).join('');
+  if(members.includes(v))sel.value=v}
+ scoreReset=false;
  $('scoreList').innerHTML=scores.length?scores.map(s=>`<li><b>${esc(s.scorer)}</b> 給 <b>${esc(s.giver)}</b> 的禮物打了 <b>${s.score} 分</b>，禮物是：${esc(s.gift)}${s.proxy?` <span class="proxyTag">代打${s.proxy==='leader'?'・組長':s.proxy==='host'?'・主持人':''}</span>`:''}</li>`).join(''):'<li>還沒有人打分</li>';
  // lowest sharing
  const lows=GKEYS.map(g=>({g,low:lowest(g)})).filter(x=>x.low);
@@ -311,11 +321,12 @@ $('doReset').onclick=async()=>{if(!confirm('歸零重新開始？分組、號碼
  catch(e){try{await api('/api/gift/state',{event:EVENT,state:S},'host');live=true;await poll()}
   catch(e2){live=false;setConn();render()}}};
 $('scorer').onchange=()=>{const me=$('scorer').value;
- for(const g of GKEYS)for(const[a,b]of(S.pairs[g]||[])){
+ for(const[a,b]of(S.pairs[scoreTeam]||[])){
   if(a===me){$('giver').value=b;return} if(b===me){$('giver').value=a;return}}};
 $('submitScore').onclick=async()=>{
  const scorer=$('scorer').value,giver=$('giver').value,gift=$('giftName').value.trim(),score=Number($('scoreVal').value);
- if(!scorer||!giver)return $('scoreMsg').textContent='請先選你是誰、禮物是誰給的（要先分組發號）';
+ if(!scoreTeam)return $('scoreMsg').textContent='請先選你是哪一隊';
+ if(!scorer||!giver)return $('scoreMsg').textContent='請再選你是誰、禮物是誰送的';
  if(!gift)return $('scoreMsg').textContent='請填收到的禮物是什麼';
  if(!(score>=0&&score<=100))return $('scoreMsg').textContent='分數要在 0 到 100 之間';
  const proxy=role==='leader'?'leader':role==='host'?'host':'';
