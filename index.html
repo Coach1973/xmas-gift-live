@@ -110,11 +110,11 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <div class="card"><h2>📝 報到發號（工作人員人工輸入）</h2>
 <p id="counts"></p>
 <div class="row"><input id="search" placeholder="搜尋姓名或編號" style="flex:1;min-width:200px"></div>
-<h3>👨‍👩‍👧 家屬／來賓登記（不在 192 名單裡的人，預留 50 個名額）</h3>
+<h3>👨‍👩‍👧 家屬／來賓／工作人員登記（不在 192 名單裡的人，預留 50 個名額）</h3>
 <p id="guestCount" style="font-weight:900"></p>
 <p>每位簽到的人都發一張抽獎券、給一個號碼牌。有帶禮物的參加交換，沒帶禮物的只登記抽獎；先離開的人把存根聯留給朋友，憑存根聯代領。</p>
 <p><b>第三重驗證（工作人員手動登記）：</b>不會掃碼但有帶禮物的人，工作人員在此輸入姓名＋禮物上貼的編號，就完成登錄。禮物編號可不填，不填就自動發下一個號。</p>
-<div class="row"><input id="guestName" placeholder="家屬／來賓姓名" style="flex:1;min-width:200px">
+<div class="row"><input id="guestName" placeholder="家屬／來賓／工作人員姓名" style="flex:1;min-width:200px">
 <input id="guestGiftNo" type="number" min="1" placeholder="禮物編號（可不填）" style="width:200px"></div>
 <div class="row"><button id="addGuestGift">🎁 有帶禮物：參加交換＋發號</button>
 <button class="gold" id="addGuestLottery">🎡 沒帶禮物：只登記抽獎＋發號</button></div>
@@ -302,8 +302,8 @@ function render(){
  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>toggle(b.dataset.l,true));
  const part=Object.values(S.participants).filter(p=>!p.lotteryOnly).length;
  const lot=Object.keys(S.participants).length;
- $('counts').textContent=`名單 ${ROSTER.length} 人＋家屬 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
- $('guestCount').textContent=`已登記家屬 ${guests.length} 人（預留 50${guests.length>50?'，已超過預留名額，照樣可以繼續登記':''}）`;
+ $('counts').textContent=`名單 ${ROSTER.length} 人＋家屬／工作人員 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
+ $('guestCount').textContent=`已登記家屬／工作人員 ${guests.length} 人（預留 50${guests.length>50?'，已超過預留名額，照樣可以繼續登記':''}）`;
  // 交叉驗證三份名單
  const ccEntries=Object.entries(S.participants).sort((a,b)=>a[1].plate-b[1].plate);
  const ccLine=([n,p])=>`<div><span class="plate">${p.plate} 號</span> ${esc(n)}${p.lotteryOnly?'（只抽獎）':''}${p.guest?'（家屬）':''}</div>`;
@@ -438,10 +438,10 @@ function addGuests(names,lotteryOnly,opts){opts=opts||{};const added=[];
  return added}
 function guestDone(added,lotteryOnly){if(added&&added.error){$('guestMsg').textContent='⚠️ '+added.error;render();return}$('guestMsg').textContent=added.length?`✅ 已登記 ${added.length} 人（${lotteryOnly?'只抽獎':'參加交換'}）：${added.map(n=>S.participants[n].plate+' 號 '+n).join('、')}`:'沒有登記到人，請先填姓名';save()}
 function guestGiftNoVal(){const v=Number($('guestGiftNo').value);return v>0?Math.floor(v):0}
-$('addGuestGift').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填家屬／來賓姓名');
+$('addGuestGift').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填家屬／來賓／工作人員姓名');
  const a=addGuests([n],false,{giftNo:guestGiftNoVal(),source:'staff'});
  if(!a.error){$('guestName').value='';$('guestGiftNo').value=''}guestDone(a,false)};
-$('addGuestLottery').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填家屬／來賓姓名');
+$('addGuestLottery').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填家屬／來賓／工作人員姓名');
  const a=addGuests([n],true,{giftNo:guestGiftNoVal(),source:'staff'});
  if(!a.error){$('guestName').value='';$('guestGiftNo').value=''}guestDone(a,true)};
 $('addBatchGift').onclick=()=>{const a=addGuests($('guestBatch').value.split(/\r?\n/),false,{source:'photo'});if(a.length)$('guestBatch').value='';guestDone(a,false)};
