@@ -163,7 +163,7 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <button class="gold" id="shareNext">下一組 ▶</button></div></section>
 
 <!-- LOTTERY -->
-<section class="card"><h2>🎡 輪盤抽獎（認存根聯，可代領）</h2>
+<section class="card"><h2>🎡 輪盤抽獎（只認號碼，憑存根聯領獎，可代領）</h2>
 <p>沒參加交換禮物的人也可以登記抽獎；先離開的人把存根聯留給朋友，誰拿存根聯誰領獎。</p>
 <div class="row" id="lotteryControls"><input id="lotGift" placeholder="贊助禮物名稱">
 <label>共 <input id="lotCount" type="number" min="1" value="8" style="width:100px"> 份</label>
@@ -338,8 +338,8 @@ function render(){
  const byPlate={};Object.entries(S.participants).forEach(([n,p])=>byPlate[p.plate]=n);
  const w=S.lottery.winners||[];
  $('wheels').innerHTML=[0,1,2,3].map(i=>{const plate=w[w.length-(w.length%4||4)+i];
-  return`<div class="wheel"><div class="num">${plate??'？'}</div><div>${plate?esc(byPlate[plate]||'')+'<br>'+esc(S.lottery.gift||''):''}</div></div>`}).join('');
- $('winnerList').innerHTML=w.length?w.map(plate=>`<li><span class="plate">${plate} 號</span> <b>${esc(byPlate[plate]||'')}</b>・${esc(S.lottery.gift||'')}・憑存根聯領獎，可代領</li>`).join(''):'<li>還沒開獎</li>';
+  return`<div class="wheel"><div class="num">${plate??'？'}</div><div>${plate?esc(S.lottery.gift||''):''}</div></div>`}).join('');
+ $('winnerList').innerHTML=w.length?w.map(plate=>`<li><span class="plate">${plate} 號</span>・${esc(S.lottery.gift||'')}・憑存根聯領獎，可代領</li>`).join(''):'<li>還沒開獎</li>';
  if($('lotGift').value!==S.lottery.gift&&document.activeElement!==$('lotGift'))$('lotGift').value=S.lottery.gift||'';
  if(document.activeElement!==$('lotCount'))$('lotCount').value=S.lottery.count||8;
  $('roomName').textContent=EVENT;
