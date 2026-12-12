@@ -26,7 +26,7 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 .gcard.enlarged{grid-column:1/-1;font-size:26px;border-color:#c62828}
 .wheels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
 .wheel{background:radial-gradient(circle,#fff 55%,#ffe082);border:6px dashed #c62828;border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:900}
-.wheel .num{font-size:clamp(44px,8vw,72px);color:#c62828}
+.wheel .num{font-size:clamp(26px,4.2vw,46px);color:#c62828;overflow-wrap:anywhere;word-break:break-all;line-height:1.15;padding:0 6px}
 .qr{width:min(340px,82vw);margin:12px auto;background:#fff;padding:10px;outline:3px solid #111}
 .qr img{display:block;width:100%;height:auto}
 .shorturl{text-align:center;font-size:clamp(18px,5vw,44px);font-weight:900;overflow-wrap:anywhere;line-height:1.25}
@@ -180,11 +180,27 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 
 <!-- LOTTERY -->
 <section class="card"><h2>🎡 輪盤抽獎（只認號碼，憑存根聯領獎，可代領）</h2>
-<p>抽獎依買來的抽獎券<b>印刷序號</b>抽，只認序號、不認人；先離開的人把存根聯留給朋友，誰拿存根聯誰領獎。沒參加交換禮物的人簽到時自動登記抽獎，不用掃碼確認。</p>
+<p>抽獎依買來的抽獎券<b>印刷序號</b>抽，只認序號、不認人；<b>每一本先填「發到截止號碼」</b>（現場實際發到哪一號，截止號之後沒發出去的號碼不會出現在抽獎裡）。先離開的人把存根聯留給朋友，誰拿存根聯誰領獎。沒參加交換禮物的人簽到時自動登記抽獎，不用掃碼確認。</p>
 <div class="row" id="lotteryControls"><input id="lotGift" placeholder="贊助禮物名稱">
 <label>共 <input id="lotCount" type="number" min="1" value="8" style="width:100px"> 份</label>
-<label>抽獎券序號起 <input id="ticketFrom" type="number" min="1" placeholder="例如 1001" style="width:130px"></label>
-<label>抽獎券序號訖 <input id="ticketTo" type="number" min="1" placeholder="例如 1200" style="width:130px"></label>
+<div class="row" style="width:100%"><label style="font-weight:900"><input type="checkbox" id="book0Active" data-book="0"> 第一本，先發這本</label>
+<label>字首 <input id="book0Prefix" data-book="0" placeholder="例如 G" style="width:70px"></label>
+<label>序號起 <input id="book0From" data-book="0" type="number" min="1" style="width:140px"></label>
+<label>序號訖 <input id="book0To" data-book="0" type="number" min="1" style="width:140px"></label>
+<label style="font-weight:900">發到截止號碼 <input id="book0IssuedTo" data-book="0" type="number" min="0" placeholder="全號或尾數" style="width:160px"></label>
+<span id="book0Count" style="font-weight:900"></span></div>
+<div class="row" style="width:100%"><label style="font-weight:900"><input type="checkbox" id="book1Active" data-book="1"> 第二本，先發這本</label>
+<label>字首 <input id="book1Prefix" data-book="1" placeholder="例如 G" style="width:70px"></label>
+<label>序號起 <input id="book1From" data-book="1" type="number" min="1" style="width:140px"></label>
+<label>序號訖 <input id="book1To" data-book="1" type="number" min="1" style="width:140px"></label>
+<label style="font-weight:900">發到截止號碼 <input id="book1IssuedTo" data-book="1" type="number" min="0" placeholder="全號或尾數" style="width:160px"></label>
+<span id="book1Count" style="font-weight:900"></span></div>
+<div class="row" style="width:100%"><label style="font-weight:900"><input type="checkbox" id="book2Active" data-book="2"> 第三本，前兩本發完才勾</label>
+<label>字首 <input id="book2Prefix" data-book="2" placeholder="例如 G" style="width:70px"></label>
+<label>序號起 <input id="book2From" data-book="2" type="number" min="1" style="width:140px"></label>
+<label>序號訖 <input id="book2To" data-book="2" type="number" min="1" style="width:140px"></label>
+<label style="font-weight:900">發到截止號碼 <input id="book2IssuedTo" data-book="2" type="number" min="0" placeholder="全號或尾數" style="width:160px"></label>
+<span id="book2Count" style="font-weight:900"></span></div>
 <span id="ticketTotal" style="font-weight:900"></span>
 <button class="red" id="drawBtn" style="font-size:26px">四個輪盤同時開獎</button>
 <button class="gray" id="lotClear">清除中獎、重新抽</button></div>
@@ -209,13 +225,33 @@ let serverVer=-1, serverTs=0;
 let scoreTeam='', scoreReset=false;
 let role=IDENTITY||'guest', curGroup=(function(){try{const g=localStorage.getItem('gift_group');return['A','B','C','D','E'].includes(g)?g:'A'}catch(e){return'A'}})(), simulating=false, live=false, shareIdx=0, shareSec=60, shareTimerId=null;
 let S=emptyState(), scores=[];
-function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},reveal_A:0,reveal_B:0,reveal_C:0,reveal_D:0,reveal_E:0,phase:'checkin',lottery:{gift:'',count:0,winners:[],ticketFrom:null,ticketTo:null},nextPlate:1,updatedAt:0}}
+function defaultBooks(){return[{prefix:'G',from:8548316,to:8548350,issuedTo:8548350,active:true},{prefix:'G',from:8548258,to:8548300,issuedTo:8548300,active:true},{prefix:'',from:295203,to:295249,issuedTo:295249,active:false}]}
+function normBooks(lot){lot=lot||{};
+ if(Array.isArray(lot.books)&&lot.books.length){const bs=lot.books.slice(0,3).map(b=>{const from=parseTicket(b&&b.from),to=parseTicket(b&&b.to);
+   let issuedTo=parseTicket(b&&b.issuedTo);if(issuedTo==null)issuedTo=to;
+   return{prefix:String((b&&b.prefix)||''),from,to,issuedTo,active:!!(b&&b.active)}});
+  if(bs[2]&&bs[2].from===384091&&bs[2].to===384100)bs[2]={prefix:'',from:295203,to:295249,issuedTo:295249,active:bs[2].active};
+  return bs}
+ if(lot.ticketFrom&&lot.ticketTo)return[{prefix:'',from:lot.ticketFrom,to:lot.ticketTo,issuedTo:lot.ticketTo,active:true}];
+ return defaultBooks()}
+function bookIssuedTo(b){if(!b||!b.from||!b.to)return null;
+ const v=(b.issuedTo==null?b.to:b.issuedTo);return Math.max(b.from-1,Math.min(b.to,v))}
+function bookIssuedCount(b){const e=bookIssuedTo(b);return e==null?0:Math.max(0,e-b.from+1)}
+function bookSerials(books,exclude){const out=[],ex=new Set((exclude||[]).map(String));
+ for(const b of books||[]){if(!b.active||!b.from||!b.to||b.to<b.from)continue;
+  const end=bookIssuedTo(b);
+  for(let n=b.from;n<=end;n++){const serial=(b.prefix||'')+n;if(!ex.has(serial))out.push(serial)}}
+ return out}
+function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},reveal_A:0,reveal_B:0,reveal_C:0,reveal_D:0,reveal_E:0,phase:'checkin',lottery:{gift:'',count:0,winners:[],books:defaultBooks()},nextPlate:1,updatedAt:0}}
 // 後端規格：揭曉進度是 state 頂層欄位 reveal_A..reveal_E（組長用 /api/gift/patch 只改自己那一欄）
 // 舊版 state.revealed{A..E} 只當讀取 fallback；寫整份 state 時兩邊都鏡像一致。
 function syncRevealFields(){for(const g of GKEYS)S['reveal_'+g]=S.revealed[g]||0}
 function normalizeState(st){const out=Object.assign(emptyState(),st||{});
- out.lottery=Object.assign({gift:'',count:0,winners:[],ticketFrom:null,ticketTo:null},(st&&st.lottery)||{});
+ out.lottery=Object.assign({gift:'',count:0,winners:[]},(st&&st.lottery)||{});
  if(!Array.isArray(out.lottery.winners))out.lottery.winners=[];
+ out.lottery.winners=out.lottery.winners.map(String);
+ out.lottery.books=normBooks((st&&st.lottery)||{});
+ delete out.lottery.ticketFrom;delete out.lottery.ticketTo;
  out.revealed=Object.assign({A:0,B:0,C:0,D:0,E:0},(st&&st.revealed)||{});
  for(const g of GKEYS){const v=st?st['reveal_'+g]:undefined;
   if(typeof v==='number'&&isFinite(v))out.revealed[g]=v; out['reveal_'+g]=out.revealed[g]||0}
@@ -409,11 +445,14 @@ function render(){
  $('winnerList').innerHTML=w.length?w.map(serial=>`<li><span class="plate">序號 ${serial}</span>・${esc(S.lottery.gift||'')}・憑存根聯領獎，可代領</li>`).join(''):'<li>還沒開獎</li>';
  if($('lotGift').value!==S.lottery.gift&&document.activeElement!==$('lotGift'))$('lotGift').value=S.lottery.gift||'';
  if(document.activeElement!==$('lotCount'))$('lotCount').value=S.lottery.count||8;
- const ticketEditing=document.activeElement===$('ticketFrom')||document.activeElement===$('ticketTo');
- if(!ticketEditing){$('ticketFrom').value=S.lottery.ticketFrom??'';$('ticketTo').value=S.lottery.ticketTo??''}
- const tf=ticketEditing?parseTicket($('ticketFrom').value):S.lottery.ticketFrom;
- const tt=ticketEditing?parseTicket($('ticketTo').value):S.lottery.ticketTo;
- $('ticketTotal').textContent=(tf&&tt&&tt>=tf)?`共 ${tt-tf+1} 張抽獎券（序號 ${tf}–${tt}）`:'尚未設定抽獎券序號起訖';
+ const books=S.lottery.books||defaultBooks();
+ const editingBook=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.book:undefined;
+ books.forEach((b,i)=>{if(String(i)!==String(editingBook)){
+   $('book'+i+'Active').checked=!!b.active;$('book'+i+'Prefix').value=b.prefix||'';
+   $('book'+i+'From').value=b.from??'';$('book'+i+'To').value=b.to??'';$('book'+i+'IssuedTo').value=bookIssuedTo(b)??''}
+  $('book'+i+'Count').textContent=(b.from&&b.to&&b.to>=b.from)?`本共 ${b.to-b.from+1} 張，已發到 ${b.prefix||''}${bookIssuedTo(b)}，發出 ${bookIssuedCount(b)} 張${b.active?'可以抽':'（未勾選，不抽）'}`:'序號未填好'});
+ const activeN=books.filter(b=>b.active).length,totalN=bookSerials(books).length;
+ $('ticketTotal').textContent=activeN?`已勾選 ${activeN} 本，已發出共 ${totalN} 張抽獎券可以抽（截止號之後沒發的不抽）`:'⚠️ 還沒勾選任何一本抽獎券，不能開獎';
  $('roomName').textContent=EVENT;
  $('keyState').textContent='主持人鑰匙：'+(hostKey()?'已存':'未存')+'／組長鑰匙：'+(leaderKey()?'已存':'未存');
  setConn();
@@ -561,27 +600,36 @@ $('submitScore').onclick=async()=>{
 $('shareStart').onclick=()=>{clearInterval(shareTimerId);shareSec=60;render();
  shareTimerId=setInterval(()=>{if(shareSec>0){shareSec--;render()}else clearInterval(shareTimerId)},1000)};
 $('shareNext').onclick=()=>{shareIdx++;shareSec=60;clearInterval(shareTimerId);render()};
-function readTicketRange(){
- let from=parseTicket($('ticketFrom').value),to=parseTicket($('ticketTo').value);
- if(simulating&&(!from||!to)){from=1001;to=1100;$('ticketFrom').value=from;$('ticketTo').value=to}
- return{from,to}}
-for(const id of['ticketFrom','ticketTo']){
- $(id).oninput=()=>{const{from,to}=readTicketRange();
-  $('ticketTotal').textContent=(from&&to&&to>=from)?`共 ${to-from+1} 張抽獎券（序號 ${from}–${to}）`:'尚未設定抽獎券序號起訖'};
- $(id).onchange=()=>{const{from,to}=readTicketRange();
-  if(from&&to&&to>=from){S.lottery.ticketFrom=from;S.lottery.ticketTo=to;save()}}}
+function normIssued(from,to,raw){let v=parseTicket(raw);if(v==null)return to;
+ if(from&&v<from){const cand=Number(String(from).slice(0,String(from).length-String(v).length)+v);
+  if(cand>=from-1&&cand<=to)return cand}
+ return v}
+function readBooks(){return[0,1,2].map(i=>{const from=parseTicket($('book'+i+'From').value),to=parseTicket($('book'+i+'To').value);
+ return{prefix:$('book'+i+'Prefix').value.trim(),from,to,
+ issuedTo:normIssued(from,to,$('book'+i+'IssuedTo').value),
+ active:$('book'+i+'Active').checked}})}
+function validBooks(books){return books.every(b=>!b.active||(b.from&&b.to&&b.to>=b.from&&b.issuedTo>=b.from-1&&b.issuedTo<=b.to))}
+function refreshBookTotal(){const books=readBooks();
+ books.forEach((b,i)=>{$('book'+i+'Count').textContent=(b.from&&b.to&&b.to>=b.from)?`本共 ${b.to-b.from+1} 張，已發到 ${b.prefix||''}${bookIssuedTo(b)}，發出 ${bookIssuedCount(b)} 張${b.active?'可以抽':'（未勾選，不抽）'}`:'序號未填好'});
+ const activeN=books.filter(b=>b.active).length;
+ $('ticketTotal').textContent=activeN?`已勾選 ${activeN} 本，已發出共 ${bookSerials(books).length} 張抽獎券可以抽（截止號之後沒發的不抽）`:'⚠️ 還沒勾選任何一本抽獎券，不能開獎'}
+for(let i=0;i<3;i++)for(const part of['Active','Prefix','From','To','IssuedTo']){
+ const el=$('book'+i+part);
+ el.oninput=refreshBookTotal;
+ el.onchange=()=>{const books=readBooks();refreshBookTotal();
+  if(validBooks(books)){S.lottery.books=books;save()}}}
 $('drawBtn').onclick=()=>{
- const{from,to}=readTicketRange();
- if(!from||!to)return alert('先輸入抽獎券序號起訖');
- if(to<from)return alert('抽獎券序號起不能大於序號訖，請檢查');
- S.lottery.ticketFrom=from;S.lottery.ticketTo=to;
+ const books=readBooks();
+ if(!books.some(b=>b.active))return alert('先勾選要抽的抽獎券本子（前兩本先發，第三本發完才勾）');
+ if(!validBooks(books))return alert('勾選的本子序號沒填好：序號起不能大於序號訖，發到截止號碼要在序號起訖範圍內（全號或尾數都可以），請檢查');
+ S.lottery.books=books;
  S.lottery.gift=$('lotGift').value.trim()||'贊助禮物';S.lottery.count=Number($('lotCount').value)||0;
- const pool=[];for(let n=from;n<=to;n++)if(!S.lottery.winners.includes(n))pool.push(n);
+ const pool=bookSerials(books,S.lottery.winners);
  const n=Math.min(4,pool.length,Math.max(0,S.lottery.count-S.lottery.winners.length));
- if(n<=0)return alert('序號範圍內的抽獎券已抽完，或禮物份數已抽完');
+ if(n<=0)return alert('勾選本子裡的抽獎券已抽完，或禮物份數已抽完');
  const picked=shuffle(pool).slice(0,n);
  let ticks=0;const iv=setInterval(()=>{ticks++;
-  document.querySelectorAll('.wheel .num').forEach(el=>el.textContent=from+Math.floor(Math.random()*(to-from+1)));
+  document.querySelectorAll('.wheel .num').forEach(el=>el.textContent=pool[Math.floor(Math.random()*pool.length)]);
   if(ticks>12){clearInterval(iv);S.lottery.winners.push(...picked);save()}},100)};
 $('lotClear').onclick=()=>{if(S.lottery.winners.length&&!confirm('清除已開出的中獎序號、重新抽？'))return;S.lottery.winners=[];save()};
 // simulation (local only, never writes backend)
@@ -594,8 +642,8 @@ function doGroupingLocal(){const names=Object.keys(S.participants).filter(n=>!S.
 const SIM_GIFTS=['保溫杯','聖誕圍巾','茶包禮盒','香氛蠟燭','桌遊','咖啡豆','護手霜','筆記本'];
 function simScores(){scores=[];for(const g of GKEYS)for(const[a,b]of S.pairs[g]){
  scores.push({scorer:a,giver:b,score:15+Math.floor(Math.random()*86),gift:SIM_GIFTS[Math.floor(Math.random()*SIM_GIFTS.length)]})}}
-function simDraw(){const pool=[];for(let n=1001;n<=1100;n++)pool.push(n);
- S.lottery={gift:'模擬贊助禮物（模擬序號 1001–1100）',count:8,winners:shuffle(pool).slice(0,4),ticketFrom:1001,ticketTo:1100}}
+function simDraw(){const books=defaultBooks();
+ S.lottery={gift:'模擬贊助禮物（模擬抽獎，序號照正式三本）',count:8,winners:shuffle(bookSerials(books)).slice(0,4),books}}
 let lastSim='full';
 function runSim(kind){lastSim=kind;const c=Math.min(192,Math.max(10,Number($('simCount').value)||100));
  simSetup(c);
