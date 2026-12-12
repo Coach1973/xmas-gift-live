@@ -40,6 +40,7 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <main>
 <div id="conn">連線檢查中…</div>
 <div id="identity"></div>
+<div id="phaseBanner" style="font-weight:900;text-align:center;padding:14px;border-radius:12px;background:#1565c0;color:#fff;font-size:clamp(22px,3.5vw,34px);margin-top:10px"></div>
 <section class="card" id="roleCard"><h2>你現在用的是哪個頁面？</h2><div class="row">
 <button data-role="guest" class="roleBtn">⭐ 參加者評分</button>
 <button data-role="leader" class="roleBtn">👥 組長頁面</button>
@@ -57,8 +58,9 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <p id="checkinMsg" style="font-size:24px;font-weight:900"></p>
 <p id="checkinPending" class="muted"></p>
 <hr>
-<p style="font-size:22px">沒帶禮物也沒關係，一樣登記抽獎（填上面姓名就好）：</p>
-<div style="text-align:center"><button class="gold" id="checkinLottery" style="font-size:24px;padding:14px 28px">🎡 我沒帶禮物，只登記抽獎</button></div>
+<p style="font-size:22px">🎡 沒帶禮物、沒有要交換禮物的人：簽到時就<b>自動登記抽獎</b>了，不用掃碼確認、不用再做任何事，拿好你的抽獎券存根聯就好。</p>
+<p class="muted">如果簽到時還沒登記到你，才在上面填姓名、按下面補登記：</p>
+<div style="text-align:center"><button class="gold" id="checkinLottery" style="font-size:24px;padding:14px 28px">🎡 我還沒登記，補登記抽獎</button></div>
 <p class="muted">有帶禮物但簽到表沒登記到你？一樣在這裡輸入姓名＋禮物編號，就完成自助登記。不會掃碼的，拿禮物找工作人員手動登記。</p></div>
 <div class="card" style="border-color:#c62828"><h2>⭐ 拆完禮物了嗎？來打分數</h2>
 <p style="font-size:24px">往下捲到「公開評分」：先選你是哪一隊、再選你是誰、禮物是誰送的，填收到的禮物、打 0–100 分，按「我要打這一組的分數」就好。</p>
@@ -73,7 +75,7 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <p style="font-weight:900;font-size:clamp(28px,4vw,42px);margin:0 0 10px">掃完 QR Code，第一件事：</p>
 <p style="margin:6px 0">🎁 <b>要玩交換禮物的人</b>，立刻輸入你的<b>姓名＋禮物上貼的編號</b>，按「確認報到」。</p>
 <p style="margin:6px 0">這是三重驗證的第二重，輸入了才算報到完成、才會分到組。</p>
-<p style="margin:6px 0">🎡 沒帶禮物的人，輸入姓名，選「只登記抽獎」。</p>
+<p style="margin:6px 0">🎡 沒帶禮物的人：簽到時已自動登記抽獎，不用掃碼確認，拿好抽獎券存根聯就好。</p>
 <p style="margin:6px 0">📱 不會掃碼的，拿禮物找工作人員手動登記。</p>
 </div></div>
 <div class="shorturl">event.bymyway.com/curated/xmas-gift-live</div>
@@ -121,27 +123,32 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <div class="row"><input id="search" placeholder="搜尋姓名或編號" style="flex:1;min-width:200px"></div>
 <h3>👨‍👩‍👧 家屬／來賓／工作人員登記（不在 192 名單裡的人，預留 50 個名額）</h3>
 <p id="guestCount" style="font-weight:900"></p>
-<p>每位簽到的人都發一張抽獎券、給一個號碼牌。有帶禮物的參加交換，沒帶禮物的只登記抽獎；先離開的人把存根聯留給朋友，憑存根聯代領。</p>
-<p><b>第三重驗證（工作人員手動登記）：</b>不會掃碼但有帶禮物的人，工作人員在此輸入姓名＋禮物上貼的編號，就完成登錄。禮物編號可不填，不填就自動發下一個號。</p>
+<p>每位簽到的人都發一張抽獎券。禮物編號是禮物上貼的號碼，照片登記先不鎖號碼，掃碼輸入才對號。有帶禮物的參加交換，沒帶禮物的只登記抽獎；先離開的人把存根聯留給朋友，憑存根聯代領。</p>
+<p><b>第三重驗證（工作人員手動登記）：</b>不會掃碼但有帶禮物的人，工作人員在此輸入姓名＋禮物上貼的編號，就完成登錄。禮物編號可不填，不填就先登記、等他掃碼輸入編號。</p>
 <div class="row"><input id="guestName" placeholder="家屬／來賓／工作人員姓名" style="flex:1;min-width:200px">
 <input id="guestGiftNo" type="number" min="1" placeholder="禮物編號（可不填）" style="width:200px"></div>
-<div class="row"><button id="addGuestGift">🎁 有帶禮物：參加交換＋發號</button>
-<button class="gold" id="addGuestLottery">🎡 沒帶禮物：只登記抽獎＋發號</button></div>
+<div class="row"><button id="addGuestGift">🎁 有帶禮物：參加交換（編號掃碼時確認）</button>
+<button class="gold" id="addGuestLottery">🎡 沒帶禮物：只登記抽獎（自動）</button></div>
 <p style="margin-bottom:4px"><b>批次登記</b>（簽到表拍照辨識後，一行一個姓名貼進來）：</p>
 <textarea id="guestBatch" rows="5" placeholder="一行一個姓名，例如：&#10;王小明&#10;李小華" style="width:100%;font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10px;box-sizing:border-box"></textarea>
-<div class="row"><button id="addBatchGift">🎁 批次：全部有帶禮物＋發號</button>
-<button class="gold" id="addBatchLottery">🎡 批次：全部只登記抽獎＋發號</button></div>
+<div class="row"><button id="addBatchGift">🎁 批次：全部有帶禮物</button>
+<button class="gold" id="addBatchLottery">🎡 批次：全部只登記抽獎（自動）</button></div>
 <p id="guestMsg" style="font-weight:900"></p>
 <div class="roster" id="rosterList"></div></div>
 
 <div class="card" style="border-color:#1565c0"><h2>🔎 交叉驗證（三重確認）</h2>
 <p>第一重：簽到表拍照登記（誰有帶禮物、誰沒帶）。第二重：進場掃碼輸入禮物編號確認。第三重：照片漏登的自己掃碼自登；不會掃碼但有帶禮物的，工作人員在上面手動登記（姓名＋禮物編號）。</p>
+<p id="ccLotteryOnly" style="font-size:22px;font-weight:900"></p>
 <div class="groups">
 <div class="gcard"><h3>✅ 已登記、已掃碼確認（<span id="ccConfirmedN">0</span> 人）</h3><div id="ccConfirmed"></div></div>
 <div class="gcard"><h3>⏳ 已登記、尚未掃碼確認（<span id="ccWaitingN">0</span> 人）</h3><div id="ccWaiting"></div></div>
 <div class="gcard"><h3>📱 掃碼自登・照片未登錄（<span id="ccSelfN">0</span> 人）</h3><div id="ccSelf"></div></div>
+<div class="gcard" style="border-color:#c62828"><h3>🎁 已登記、未領禮物編號（<span id="ccPendingN">0</span> 人）</h3><div id="ccPending"></div>
+<p class="muted">這些人照片登記了有帶禮物，但還沒掃碼輸入禮物編號。分組前請他們掃碼，或工作人員手動補編號。</p></div>
 </div></div>
 
+<div class="card"><h2>🎬 活動階段（大螢幕會顯示現在做什麼）</h2><div class="row" id="phaseBtns"></div>
+<p class="muted">照順序按：報到中 → 已分組 → 交換中 → 評分中 → 最低分分享 → 抽獎。遲到的人任何階段都能補登記，會自動進人數最少的那一組。</p></div>
 <div class="card"><h2>🎲 分組</h2><div class="row">
 <button class="red" id="doGroup">隨機分 5 組＋配對</button>
 <button class="gold" id="doRegroup">重新分組（用目前名單）</button>
@@ -173,9 +180,12 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 
 <!-- LOTTERY -->
 <section class="card"><h2>🎡 輪盤抽獎（只認號碼，憑存根聯領獎，可代領）</h2>
-<p>沒參加交換禮物的人也可以登記抽獎；先離開的人把存根聯留給朋友，誰拿存根聯誰領獎。</p>
+<p>抽獎依買來的抽獎券<b>印刷序號</b>抽，只認序號、不認人；先離開的人把存根聯留給朋友，誰拿存根聯誰領獎。沒參加交換禮物的人簽到時自動登記抽獎，不用掃碼確認。</p>
 <div class="row" id="lotteryControls"><input id="lotGift" placeholder="贊助禮物名稱">
 <label>共 <input id="lotCount" type="number" min="1" value="8" style="width:100px"> 份</label>
+<label>抽獎券序號起 <input id="ticketFrom" type="number" min="1" placeholder="例如 1001" style="width:130px"></label>
+<label>抽獎券序號訖 <input id="ticketTo" type="number" min="1" placeholder="例如 1200" style="width:130px"></label>
+<span id="ticketTotal" style="font-weight:900"></span>
 <button class="red" id="drawBtn" style="font-size:26px">四個輪盤同時開獎</button>
 <button class="gray" id="lotClear">清除中獎、重新抽</button></div>
 <div class="wheels" id="wheels"></div>
@@ -199,11 +209,13 @@ let serverVer=-1, serverTs=0;
 let scoreTeam='', scoreReset=false;
 let role=IDENTITY||'guest', curGroup=(function(){try{const g=localStorage.getItem('gift_group');return['A','B','C','D','E'].includes(g)?g:'A'}catch(e){return'A'}})(), simulating=false, live=false, shareIdx=0, shareSec=60, shareTimerId=null;
 let S=emptyState(), scores=[];
-function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},reveal_A:0,reveal_B:0,reveal_C:0,reveal_D:0,reveal_E:0,phase:'checkin',lottery:{gift:'',count:0,winners:[]},nextPlate:1,updatedAt:0}}
+function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},reveal_A:0,reveal_B:0,reveal_C:0,reveal_D:0,reveal_E:0,phase:'checkin',lottery:{gift:'',count:0,winners:[],ticketFrom:null,ticketTo:null},nextPlate:1,updatedAt:0}}
 // 後端規格：揭曉進度是 state 頂層欄位 reveal_A..reveal_E（組長用 /api/gift/patch 只改自己那一欄）
 // 舊版 state.revealed{A..E} 只當讀取 fallback；寫整份 state 時兩邊都鏡像一致。
 function syncRevealFields(){for(const g of GKEYS)S['reveal_'+g]=S.revealed[g]||0}
 function normalizeState(st){const out=Object.assign(emptyState(),st||{});
+ out.lottery=Object.assign({gift:'',count:0,winners:[],ticketFrom:null,ticketTo:null},(st&&st.lottery)||{});
+ if(!Array.isArray(out.lottery.winners))out.lottery.winners=[];
  out.revealed=Object.assign({A:0,B:0,C:0,D:0,E:0},(st&&st.revealed)||{});
  for(const g of GKEYS){const v=st?st['reveal_'+g]:undefined;
   if(typeof v==='number'&&isFinite(v))out.revealed[g]=v; out['reveal_'+g]=out.revealed[g]||0}
@@ -217,7 +229,27 @@ function applyRemote(d){if(!d)return false;
  return true}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const plateOf=n=>S.participants[n]?S.participants[n].plate:'?';
+const plateOf=n=>{const p=S.participants[n];return p?(p.plate==null?'未領號碼':p.plate):'?'};
+const PHASES={checkin:['📝 報到中','掃 QR Code，輸入姓名＋禮物編號確認報到'],grouped:['🎲 已分組','看大螢幕找你是哪一隊，到組長那邊集合'],exchange:['🎁 交換中','聽組長叫號，輪到你就交換禮物'],scoring:['⭐ 評分中','拆完禮物到「公開評分」打分：先選隊、選自己、選送禮的人'],sharing:['🏆 最低分分享','各組最低分上台分享 1 分鐘'],lottery:['🎡 抽獎','看大螢幕序號，憑抽獎券存根聯領獎，可代領']};
+function teamMembers(g){return S.groups[GKEYS.indexOf(g)].filter(n=>S.participants[n]&&!S.participants[n].lotteryOnly)}
+function teamScores(g){return scores.filter(x=>groupOf(x.scorer)===g)}
+function lowestAll(g){const inG=teamScores(g);if(!inG.length)return[];
+ const m=Math.min(...inG.map(x=>x.score));return inG.filter(x=>x.score===m)}
+function scoreProgress(g){const total=teamMembers(g).length;
+ const done=new Set(teamScores(g).map(x=>x.scorer)).size;
+ return{done,total,left:Math.max(0,total-done),complete:total>0&&done>=total}}
+function joinSmallestGroup(name){ // 遲到補進：已分組後新加入者進人數最少組，配對排最後，不動已揭曉進度
+ const p=S.participants[name];if(!p||p.lotteryOnly||groupOf(name))return'';
+ if(!S.groups.some(gr=>gr.length))return'';
+ let idx=0;S.groups.forEach((gr,i)=>{if(gr.length<S.groups[idx].length)idx=i});
+ const g=GKEYS[idx],mate=S.groups[idx][0];
+ S.groups[idx].push(name);
+ if(mate)S.pairs[g].push([name,mate]);
+ return g}
+function removeFromGroups(name){S.groups=S.groups.map(gr=>gr.filter(n=>n!==name));
+ for(const g of GKEYS){S.pairs[g]=(S.pairs[g]||[]).filter(pr=>!pr.includes(name));
+  S.revealed[g]=Math.min(S.revealed[g]||0,S.pairs[g].length)}}
+const parseTicket=v=>{const n=Math.floor(Number(v));return isFinite(n)&&n>0?n:null};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function hostKey(){return localStorage.getItem('gift_hk')||localStorage.getItem('giftHostKey')||''}
 function leaderKey(){return localStorage.getItem('gift_lk')||''}
@@ -256,20 +288,30 @@ async function patchReveal(group,count){
  catch(e){live=false;setConn();render()}
 }
 function groupOf(name){for(let i=0;i<5;i++)if(S.groups[i].includes(name))return GKEYS[i];return''}
-function lowest(g){const inG=scores.filter(s=>!g||groupOf(s.scorer)===g||groupOf(s.giver)===g);
- return inG.length?inG.reduce((a,b)=>b.score<a.score?b:a):null}
+function lowest(g){const a=lowestAll(g);return a.length?a[0]:null}
 function makePairs(members){const m=shuffle(members),p=[];
  for(let i=0;i+1<m.length;i+=2)p.push([m[i],m[i+1]]);
  if(m.length%2===1&&m.length>=3){const last=m[m.length-1];p.push([last,m[0]]);p.push([last,m[1]])}
  return p}
 function doGrouping(){const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
+ if(names.length<2)return alert('參加交換的人太少（'+names.length+' 人），先登記再分組');
+ const pending=names.filter(n=>S.participants[n].plate==null).length;
+ if(pending&&!confirm('還有 '+pending+' 人已登記有帶禮物、但未領禮物編號（沒掃碼確認）。照樣分組嗎？他們之後掃碼輸入編號即可對號。'))return;
+ if((scores.length||GKEYS.some(g=>(S.revealed[g]||0)>0))&&!confirm('已經開始叫號／評分了，重新分組會洗掉配對和叫號進度（分數還在，但隊別會變）。確定重新分組？'))return;
  const sh=shuffle(names);S.groups=[[],[],[],[],[]];
  sh.forEach((n,i)=>S.groups[i%5].push(n));
  GKEYS.forEach((g,i)=>{S.pairs[g]=makePairs(S.groups[i]);S.revealed[g]=0});
  S.phase='grouped';save()}
 function toggle(name,lotteryOnly){
- if(S.participants[name]){delete S.participants[name]}
- else{S.participants[name]={plate:S.nextPlate++,lotteryOnly:!!lotteryOnly,guest:!ROSTER.some(p=>p.name===name),confirmed:false,source:'photo'}}
+ const ex=S.participants[name];
+ if(ex&&!!ex.lotteryOnly===!!lotteryOnly){ // 再按一次＝取消登記
+  if(groupOf(name)&&!confirm(name+' 已經分組了，取消登記會把他從組別和配對移除。確定？'))return;
+  delete S.participants[name];removeFromGroups(name)}
+ else if(ex){ex.lotteryOnly=!!lotteryOnly; // 有帶↔只抽獎切換，不刪人不換號
+  if(lotteryOnly)removeFromGroups(name);else joinSmallestGroup(name)}
+ else{S.participants[name]={plate:null,platePending:!lotteryOnly,lotteryOnly:!!lotteryOnly,
+   guest:!ROSTER.some(p=>p.name===name),confirmed:false,source:'photo'};
+  joinSmallestGroup(name)}
  save()}
 function render(){
  $('simBanner').style.display=simulating?'block':'none';
@@ -280,6 +322,10 @@ function render(){
  $('view-host').classList.toggle('hidden',role!=='host');
  $('view-screen').classList.toggle('hidden',role!=='screen');
  $('lotteryControls').style.display=role==='host'?'flex':'none';
+ const ph=PHASES[S.phase]||PHASES.checkin;
+ $('phaseBanner').innerHTML='現在：'+ph[0]+'<br><span style="font-size:.75em">下一步：'+ph[1]+'</span>';
+ $('phaseBtns').innerHTML=Object.entries(PHASES).map(([k,v])=>`<button data-phase="${k}" class="${S.phase===k?'on red':'gray'}">${v[0]}</button>`).join('');
+ document.querySelectorAll('#phaseBtns button').forEach(b=>b.onclick=()=>{S.phase=b.dataset.phase;save()});
  $('identity').textContent=IDENTITY==='host'?'👑 你是主持人（可切換大螢幕／組長頁面）':IDENTITY==='leader'?'👥 你是組長（先選你是哪一組）':'⭐ 你是參加者（拆完禮物來打分數）';
  $('leaderGroupMsg').textContent='你現在是 '+curGroup+' 隊組長，叫號和評分都以 '+curGroup+' 隊為主。選錯組，點上面正確的那一組就好。';
  // group tabs
@@ -292,37 +338,49 @@ function render(){
   $('pairBig').innerHTML=`<span class="plate">${plateOf(a)} 號</span> ${esc(a)} ⇄ <span class="plate">${plateOf(b)} 號</span> ${esc(b)}`;
   $('pairProgress').textContent=`${curGroup} 隊進度 ${Math.min(rev,pairs.length)} / ${pairs.length} 組`}
  // screen + host groups
- const ghtml=GKEYS.map((g,i)=>{const low=lowest(g),sc=scores.filter(s=>groupOf(s.scorer)===g).length;
+ const ghtml=GKEYS.map((g,i)=>{const lows=lowestAll(g),pr=scoreProgress(g);
+  const rev=Math.min(S.revealed[g]||0,(S.pairs[g]||[]).length),tot=(S.pairs[g]||[]).length;
+  const pct=tot?Math.round(rev/tot*100):0;
   return`<div class="gcard" data-g="${g}"><h3>${g} 隊・${S.groups[i].length} 人</h3>
-  <div>已揭曉 ${(S.revealed[g]||0)} / ${(S.pairs[g]||[]).length} 組</div><div>已評分 ${sc} 人</div>
-  <div>目前最低分：${low?esc(low.scorer)+' 給 '+esc(low.giver)+' 的禮物 '+low.score+' 分（'+esc(low.gift)+'）':'還沒有'}</div>
-  <div>${S.groups[i].map(n=>`<span class="plate">${plateOf(n)}</span> ${esc(n)}`).join('<br>')}</div></div>`}).join('');
+  <div>叫號進度 ${rev} / ${tot} 組（${pct}%）</div>
+  <div style="background:#eee;border-radius:8px;height:16px;overflow:hidden"><div style="background:#2e7d32;height:100%;width:${pct}%"></div></div>
+  <div>評分進度 ${pr.done} / ${pr.total} 人${pr.complete?' ✅全隊打完':pr.total?'（還有 '+pr.left+' 人未打分）':''}</div>
+  <div>${lows.length?(pr.complete?'最低分':'暫時最低（還有 '+pr.left+' 人未打分）')+'：'+lows.map(low=>esc(low.scorer)+' 給 '+esc(low.giver)+' 的禮物 '+low.score+' 分（'+esc(low.gift)+'）').join('；'):'還沒有分數'}</div>
+  <div>${S.groups[i].map(n=>`<span class="plate">${plateOf(n)}${S.participants[n]&&S.participants[n].plate!=null?' 號':''}</span> ${esc(n)}`).join('<br>')}</div></div>`}).join('');
  $('screenGroups').innerHTML=ghtml;$('hostGroups').innerHTML=ghtml;
  document.querySelectorAll('#screenGroups .gcard').forEach(c=>c.onclick=()=>c.classList.toggle('enlarged'));
  // roster
  const q=($('search').value||'').trim();
  const guests=Object.keys(S.participants).filter(n=>S.participants[n].guest).map(n=>({code:'家屬',name:n}));
  const all=[...ROSTER,...guests].filter(p=>!q||p.name.includes(q)||p.code.includes(q.toUpperCase()));
+ const rosterScroll=$('rosterList').scrollTop;
  $('rosterList').innerHTML=all.map(p=>{const st=S.participants[p.name];
-  return`<div class="person"><span>${esc(p.code)}　<b>${esc(p.name)}</b> ${st?`<span class="plate">${st.plate} 號</span>${st.lotteryOnly?'（只抽獎）':''}${st.confirmed?' ✅已掃碼確認':''}${st.source==='self'?' 📱掃碼自登':''}`:''}</span>
-  <span><button data-t="${esc(p.name)}" class="${st&&!st.lotteryOnly?'red':'gray'}">${st&&!st.lotteryOnly?'取消參加':'參加發號'}</button>
+  return`<div class="person"><span>${esc(p.code)}　<b>${esc(p.name)}</b> ${st?`<span class="plate">${st.plate==null?'未領編號':st.plate+' 號'}</span>${st.lotteryOnly?'（只抽獎）':''}${st.confirmed?' ✅已掃碼確認':''}${st.source==='self'?' 📱掃碼自登':''}`:''}</span>
+  <span><button data-t="${esc(p.name)}" class="${st&&!st.lotteryOnly?'red':'gray'}">${st&&!st.lotteryOnly?'取消參加':'有帶禮物'}</button>
   <button data-l="${esc(p.name)}" class="gold">${st&&st.lotteryOnly?'取消抽獎登記':'只登記抽獎'}</button></span></div>`}).join('');
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>toggle(b.dataset.t,false));
  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>toggle(b.dataset.l,true));
+ $('rosterList').scrollTop=rosterScroll;
  const part=Object.values(S.participants).filter(p=>!p.lotteryOnly).length;
  const lot=Object.keys(S.participants).length;
- $('counts').textContent=`名單 ${ROSTER.length} 人＋家屬／工作人員 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
+ const pendN=Object.values(S.participants).filter(p=>!p.lotteryOnly&&p.plate==null).length;
+ $('counts').textContent=`名單 ${ROSTER.length} 人＋家屬／工作人員 ${guests.length} 人；參加交換 ${part} 人；已登記 ${lot} 人；未領禮物編號 ${pendN} 人`;
  $('guestCount').textContent=`已登記家屬／工作人員 ${guests.length} 人（預留 50${guests.length>50?'，已超過預留名額，照樣可以繼續登記':''}）`;
  // 交叉驗證三份名單
- const ccEntries=Object.entries(S.participants).sort((a,b)=>a[1].plate-b[1].plate);
- const ccLine=([n,p])=>`<div><span class="plate">${p.plate} 號</span> ${esc(n)}${p.lotteryOnly?'（只抽獎）':''}${p.guest?'（家屬）':''}</div>`;
- const ccConfirmed=ccEntries.filter(([,p])=>p.confirmed&&p.source!=='self');
- const ccWaiting=ccEntries.filter(([,p])=>!p.confirmed&&p.source!=='self');
- const ccSelf=ccEntries.filter(([,p])=>p.source==='self');
+ const ccEntries=Object.entries(S.participants).sort((a,b)=>(a[1].plate??9999)-(b[1].plate??9999));
+ const ccLine=([n,p])=>`<div><span class="plate">${p.plate==null?'未領編號':p.plate+' 號'}</span> ${esc(n)}${p.lotteryOnly?'（只抽獎）':''}${p.guest?'（家屬）':''}</div>`;
+ const ccLotteryOnly=ccEntries.filter(([,p])=>p.lotteryOnly);
+ const ccConfirmed=ccEntries.filter(([,p])=>!p.lotteryOnly&&p.confirmed&&p.source!=='self');
+ const ccWaiting=ccEntries.filter(([,p])=>!p.lotteryOnly&&!p.confirmed&&p.source!=='self');
+ const ccSelf=ccEntries.filter(([,p])=>!p.lotteryOnly&&p.source==='self');
+ $('ccLotteryOnly').textContent=`🎡 只抽獎（自動登記，不用掃碼確認）${ccLotteryOnly.length} 人`;
  $('ccConfirmedN').textContent=ccConfirmed.length;$('ccWaitingN').textContent=ccWaiting.length;$('ccSelfN').textContent=ccSelf.length;
  $('ccConfirmed').innerHTML=ccConfirmed.length?ccConfirmed.map(ccLine).join(''):'<div class="muted">還沒有</div>';
  $('ccWaiting').innerHTML=ccWaiting.length?ccWaiting.map(ccLine).join(''):'<div class="muted">還沒有</div>';
  $('ccSelf').innerHTML=ccSelf.length?ccSelf.map(ccLine).join(''):'<div class="muted">還沒有</div>';
+ const ccPending=ccEntries.filter(([,p])=>!p.lotteryOnly&&p.plate==null);
+ $('ccPendingN').textContent=ccPending.length;
+ $('ccPending').innerHTML=ccPending.length?ccPending.map(ccLine).join(''):'<div class="muted">全部都領到編號了 ✅</div>';
  renderPending();
  // scoring: 1.先選隊 2.我是誰 3.禮物是誰送的（只列該隊的人，約 20 人）
  if(scoreTeam&&!S.groups[GKEYS.indexOf(scoreTeam)].length)scoreTeam='';
@@ -333,24 +391,29 @@ function render(){
  for(const id of['scorer','giver']){const sel=$(id),v=scoreReset?'':sel.value;
   sel.disabled=!scoreTeam;
   sel.innerHTML=`<option value="">${scoreTeam?(id==='scorer'?'請選你是誰':'請選禮物是誰送的'):'先選你是哪一隊'}</option>`
-   +members.map(n=>`<option value="${esc(n)}">${plateOf(n)} 號 ${esc(n)}</option>`).join('');
+   +members.map(n=>`<option value="${esc(n)}">${plateOf(n)}${S.participants[n].plate!=null?' 號':''} ${esc(n)}</option>`).join('');
   if(members.includes(v))sel.value=v}
  scoreReset=false;
  $('scoreList').innerHTML=scores.length?scores.map(s=>`<li><b>${esc(s.scorer)}</b> 給 <b>${esc(s.giver)}</b> 的禮物打了 <b>${s.score} 分</b>，禮物是：${esc(s.gift)}${s.proxy?` <span class="proxyTag">代打${s.proxy==='leader'?'・組長':s.proxy==='host'?'・主持人':''}</span>`:''}</li>`).join(''):'<li>還沒有人打分</li>';
  // lowest sharing
- const lows=GKEYS.map(g=>({g,low:lowest(g)})).filter(x=>x.low);
- if(lows.length){const{g,low}=lows[shareIdx%lows.length];
-  $('lowestBig').innerHTML=`${g} 隊最低分<br>${esc(low.scorer)} 給 ${esc(low.giver)} 的禮物<br>${low.score} 分・${esc(low.gift)}`}
+ const lows=GKEYS.map(g=>({g,list:lowestAll(g),pr:scoreProgress(g)})).filter(x=>x.list.length);
+ if(lows.length){const{g,list,pr}=lows[shareIdx%lows.length];
+  $('lowestBig').innerHTML=`${g} 隊${pr.complete?'最低分':'暫時最低（還有 '+pr.left+' 人未打分）'}${list.length>1?'・同分 '+list.length+' 人，一起分享':''}<br>`
+   +list.map(low=>`${esc(low.scorer)} 給 ${esc(low.giver)} 的禮物<br>${low.score} 分・${esc(low.gift)}`).join('<br>—<br>')}
  else $('lowestBig').textContent='還沒有分數';
  $('shareTimer').textContent=String(Math.floor(shareSec/60)).padStart(2,'0')+':'+String(shareSec%60).padStart(2,'0');
- // lottery
- const byPlate={};Object.entries(S.participants).forEach(([n,p])=>byPlate[p.plate]=n);
+ // lottery: 依抽獎券印刷序號抽，只顯示序號、不顯示名字
  const w=S.lottery.winners||[];
- $('wheels').innerHTML=[0,1,2,3].map(i=>{const plate=w[w.length-(w.length%4||4)+i];
-  return`<div class="wheel"><div class="num">${plate??'？'}</div><div>${plate?esc(S.lottery.gift||''):''}</div></div>`}).join('');
- $('winnerList').innerHTML=w.length?w.map(plate=>`<li><span class="plate">${plate} 號</span>・${esc(S.lottery.gift||'')}・憑存根聯領獎，可代領</li>`).join(''):'<li>還沒開獎</li>';
+ $('wheels').innerHTML=[0,1,2,3].map(i=>{const serial=w[w.length-(w.length%4||4)+i];
+  return`<div class="wheel"><div class="num">${serial??'？'}</div><div>${serial?esc(S.lottery.gift||''):''}</div></div>`}).join('');
+ $('winnerList').innerHTML=w.length?w.map(serial=>`<li><span class="plate">序號 ${serial}</span>・${esc(S.lottery.gift||'')}・憑存根聯領獎，可代領</li>`).join(''):'<li>還沒開獎</li>';
  if($('lotGift').value!==S.lottery.gift&&document.activeElement!==$('lotGift'))$('lotGift').value=S.lottery.gift||'';
  if(document.activeElement!==$('lotCount'))$('lotCount').value=S.lottery.count||8;
+ const ticketEditing=document.activeElement===$('ticketFrom')||document.activeElement===$('ticketTo');
+ if(!ticketEditing){$('ticketFrom').value=S.lottery.ticketFrom??'';$('ticketTo').value=S.lottery.ticketTo??''}
+ const tf=ticketEditing?parseTicket($('ticketFrom').value):S.lottery.ticketFrom;
+ const tt=ticketEditing?parseTicket($('ticketTo').value):S.lottery.ticketTo;
+ $('ticketTotal').textContent=(tf&&tt&&tt>=tf)?`共 ${tt-tf+1} 張抽獎券（序號 ${tf}–${tt}）`:'尚未設定抽獎券序號起訖';
  $('roomName').textContent=EVENT;
  $('keyState').textContent='主持人鑰匙：'+(hostKey()?'已存':'未存')+'／組長鑰匙：'+(leaderKey()?'已存':'未存');
  setConn();
@@ -359,8 +422,9 @@ function render(){
 // 三重交叉驗證第二重：掃碼報到。參加者沒有鑰匙，寫入走後端開放接口 POST /api/gift/checkin
 // {event,name,giftNo,lotteryOnly}（軍師待新增）；接口還沒上線時存本機 pending 並顯示「已送出，請稍候」。
 function checkinPlan(participants,name,giftNo,lotteryOnly,inRoster){
- name=(name||'').trim();
+ name=(name||'').replace(/[\s　]+/g,'');
  if(!name)return{status:'error',message:'請先輸入你的姓名'};
+ if(!participants[name]){const hit=Object.keys(participants).find(n=>n.replace(/[\s　]+/g,'')===name);if(hit)name=hit}
  const ex=participants[name];
  if(lotteryOnly){
   if(ex)return{status:'confirmed',name,plate:ex.plate,lotteryOnly:!!ex.lotteryOnly,update:{confirmed:true}};
@@ -368,7 +432,12 @@ function checkinPlan(participants,name,giftNo,lotteryOnly,inRoster){
  giftNo=Math.floor(Number(giftNo));
  if(!(giftNo>0))return{status:'error',message:'請輸入禮物上貼的編號'};
  if(ex){
-  if(ex.plate===giftNo)return{status:'confirmed',name,plate:ex.plate,lotteryOnly:!!ex.lotteryOnly,update:{confirmed:true,giftNo}};
+  if(ex.plate===giftNo&&!ex.lotteryOnly)return{status:'confirmed',name,plate:ex.plate,lotteryOnly:false,update:{confirmed:true,giftNo,platePending:false}};
+  if(ex.plate==null){ // 照片登記未鎖號：掃碼輸入的禮物編號就是他的號碼（或只抽獎改參加交換）
+   for(const[n,p]of Object.entries(participants))if(n!==name&&p.plate===giftNo)
+    return{status:'collision',name,owner:n,message:`⚠️ 禮物編號 ${giftNo} 號已經登記給 ${n} 了。請確認編號，或拿禮物找工作人員處理。`};
+   return{status:'confirmed',name,plate:giftNo,lotteryOnly:false,
+    update:{plate:giftNo,giftNo,lotteryOnly:false,platePending:false,confirmed:true}}}
   return{status:'mismatch',name,registeredPlate:ex.plate,
    message:`⚠️ ${name} 登記的號碼是 ${ex.plate} 號，跟你輸入的禮物編號 ${giftNo} 號不一樣。請再看一次禮物上的編號，或拿禮物找工作人員確認，先不要重複登記。`}}
  for(const[n,p]of Object.entries(participants))if(p.plate===giftNo)
@@ -377,19 +446,17 @@ function checkinPlan(participants,name,giftNo,lotteryOnly,inRoster){
  return{status:'registered',name,plate:giftNo,
   create:{plate:giftNo,lotteryOnly:false,guest:!inRoster,confirmed:true,source:'self',giftNo}}}
 function applyCheckin(plan){
- if(plan.create){let plate=plan.create.plate;
-  if(plate===null){plate=S.nextPlate;
-   while(plateOwner(plate))plate++}
-  plan.create.plate=plate;plan.plate=plate;
-  S.participants[plan.name]=plan.create;
-  S.nextPlate=Math.max(S.nextPlate,plate+1)}
+ if(plan.create){const plate=plan.create.plate; // 只抽獎 plate 維持 null（抽獎認券序號，不用號碼牌）
+  plan.plate=plate;S.participants[plan.name]=plan.create;
+  if(plate!=null)S.nextPlate=Math.max(S.nextPlate,plate+1)}
  else if(plan.update&&S.participants[plan.name])Object.assign(S.participants[plan.name],plan.update);
+ plan.joinedGroup=joinSmallestGroup(plan.name);
  return plan}
 function checkinSuccessText(plan){
  const team=groupOf(plan.name);
- if(plan.lotteryOnly)return`✅ 報到確認完成，${plan.name}，號碼牌 ${plan.plate} 號，已登記抽獎。憑存根聯領獎，可代領。`;
- return team?`✅ 報到確認完成，你是 ${team} 隊／號碼牌 ${plan.plate} 號。`
-  :`✅ 報到確認完成，${plan.name}，號碼牌 ${plan.plate} 號，已登記參加交換，等主持人分組。`}
+ if(plan.lotteryOnly)return`✅ ${plan.name}，已自動登記抽獎，不用再確認。拿好抽獎券存根聯，憑存根聯領獎，可代領。`;
+ return team?`✅ 報到確認完成，你是 ${team} 隊／禮物編號 ${plan.plate} 號。`
+  :`✅ 報到確認完成，${plan.name}，禮物編號 ${plan.plate} 號，已登記參加交換，等主持人分組。`}
 function pendingCheckins(){try{return JSON.parse(localStorage.getItem('gift_pending_checkins')||'[]')}catch(e){return[]}}
 function savePending(list){try{localStorage.setItem('gift_pending_checkins',JSON.stringify(list))}catch(e){}}
 function renderPending(){const el=$('checkinPending');if(!el)return;
@@ -436,16 +503,18 @@ function uniqueGuestName(n){if(!S.participants[n]&&!ROSTER.some(p=>p.name===n))r
  let i=2;while(S.participants[`${n}（家屬${i}）`]||ROSTER.some(p=>p.name===`${n}（家屬${i}）`))i++;return`${n}（家屬${i}）`}
 function plateOwner(no){for(const[n,p]of Object.entries(S.participants))if(p.plate===no)return n;return''}
 function addGuests(names,lotteryOnly,opts){opts=opts||{};const added=[];
- for(const raw of names){const n=raw.trim();if(!n)continue;
+ for(const raw of names){const n=raw.replace(/[\s　]+/g,'');if(!n)continue;
   const name=uniqueGuestName(n);
-  let plate;
+  let plate=null; // 照片／批次登記不鎖號碼，掃碼輸入禮物編號才對號
   if(opts.giftNo){plate=opts.giftNo;
    if(plateOwner(plate))return{error:`禮物編號 ${plate} 號已經是 ${plateOwner(plate)} 的了，請確認編號或找主持人處理`,added}}
-  else plate=S.nextPlate;
-  S.participants[name]={plate,lotteryOnly:!!lotteryOnly,guest:true,confirmed:false,giftNo:opts.giftNo||plate,source:opts.source||'staff'};
-  S.nextPlate=Math.max(S.nextPlate,plate+1);added.push(name)}
+  S.participants[name]={plate,platePending:!lotteryOnly&&plate==null,lotteryOnly:!!lotteryOnly,guest:true,
+   confirmed:!!opts.giftNo,giftNo:opts.giftNo||null,source:opts.source||'staff'};
+  if(plate!=null)S.nextPlate=Math.max(S.nextPlate,plate+1);
+  const g=joinSmallestGroup(name);if(g)added.joinedGroup=g;
+  added.push(name)}
  return added}
-function guestDone(added,lotteryOnly){if(added&&added.error){$('guestMsg').textContent='⚠️ '+added.error;render();return}$('guestMsg').textContent=added.length?`✅ 已登記 ${added.length} 人（${lotteryOnly?'只抽獎':'參加交換'}）：${added.map(n=>S.participants[n].plate+' 號 '+n).join('、')}`:'沒有登記到人，請先填姓名';save()}
+function guestDone(added,lotteryOnly){if(added&&added.error){$('guestMsg').textContent='⚠️ '+added.error;render();return}$('guestMsg').textContent=added.length?`✅ 已登記 ${added.length} 人（${lotteryOnly?'只抽獎・自動登記':'參加交換'}）：${added.map(n=>(S.participants[n].plate==null?'未領編號':S.participants[n].plate+' 號')+' '+n).join('、')}${added.joinedGroup?'；已分組，遲到者自動進 '+added.joinedGroup+' 隊（人數最少組）':''}`:'沒有登記到人，請先填姓名';save()}
 function guestGiftNoVal(){const v=Number($('guestGiftNo').value);return v>0?Math.floor(v):0}
 $('addGuestGift').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填家屬／來賓／工作人員姓名');
  const a=addGuests([n],false,{giftNo:guestGiftNoVal(),source:'staff'});
@@ -459,7 +528,10 @@ $('saveKey').onclick=()=>{const hk=$('hostKey').value.trim(),lk=$('leaderKey').v
  if(hk)localStorage.setItem('gift_hk',hk); if(lk)localStorage.setItem('gift_lk',lk);
  $('hostKey').value='';$('leaderKey').value='';render();poll()};
 $('doGroup').onclick=doGrouping;$('doRegroup').onclick=doGrouping;
-$('doReset').onclick=async()=>{if(!confirm('歸零重新開始？分組、號碼牌、分數、中獎全部清除，回到 192 人未參加。'))return;
+$('doReset').onclick=async()=>{
+ if(simulating){if(!confirm('這是模擬演練，歸零只清模擬資料。確定？'))return}
+ else{if(!confirm('⚠️ 歸零重新開始？正式資料全清：登記、分組、叫號、分數、中獎全部清除，回到 192 人未參加。'))return;
+  if(prompt('確定要歸零正式資料，請輸入「歸零」兩個字：')!=='歸零')return alert('沒有輸入「歸零」，已取消，資料沒動。')}
  S=emptyState();scores=[];shareIdx=0;shareSec=60;render();
  if(simulating)return;
  try{await api('/api/gift/reset',{event:EVENT},'host');live=true;serverVer=-1;serverTs=0;await poll()}
@@ -472,46 +544,63 @@ $('submitScore').onclick=async()=>{
  const scorer=$('scorer').value,giver=$('giver').value,gift=$('giftName').value.trim(),score=Number($('scoreVal').value);
  if(!scoreTeam)return $('scoreMsg').textContent='請先選你是哪一隊';
  if(!scorer||!giver)return $('scoreMsg').textContent='請再選你是誰、禮物是誰送的';
+ if(scorer===giver)return $('scoreMsg').textContent='不能打自己送的禮物，請確認「禮物是誰送的」';
  if(!gift)return $('scoreMsg').textContent='請填收到的禮物是什麼';
+ const dup=scores.find(s=>s.scorer===scorer&&s.giver===giver);
+ if(dup&&!confirm(scorer+' 已經打過 '+dup.score+' 分了。再送出會更新成新分數（不會有兩筆）。確定更新？'))return;
  if(!(score>=0&&score<=100))return $('scoreMsg').textContent='分數要在 0 到 100 之間';
  const proxy=role==='leader'?'leader':role==='host'?'host':'';
  const rec={scorer,giver,score,gift,proxy};
- if(simulating){scores.push(rec);render()}
+ if(simulating){const i=scores.findIndex(s=>s.scorer===scorer&&s.giver===giver);if(i>=0)scores[i]=rec;else scores.push(rec);render()}
  else{try{await api('/api/gift/score',{event:EVENT,...rec});live=true;await poll();
    if(proxy){const m=scores.find(s=>s.scorer===scorer&&s.giver===giver&&s.score===score&&s.gift===gift&&!s.proxy);
     if(m)m.proxy=proxy;render()}}
   catch(e){live=false;scores.push(rec);render()}}
- $('scoreMsg').textContent=`已送出：${scorer} 給 ${giver} 的禮物 ${score} 分（${gift}），完全公開。`;
+ $('scoreMsg').textContent=(dup?'已更新分數（舊分數已被取代，不會有兩筆）：':'已送出：')+`${scorer} 給 ${giver} 的禮物 ${score} 分（${gift}），完全公開。`;
  $('giftName').value=''};
 $('shareStart').onclick=()=>{clearInterval(shareTimerId);shareSec=60;render();
  shareTimerId=setInterval(()=>{if(shareSec>0){shareSec--;render()}else clearInterval(shareTimerId)},1000)};
 $('shareNext').onclick=()=>{shareIdx++;shareSec=60;clearInterval(shareTimerId);render()};
+function readTicketRange(){
+ let from=parseTicket($('ticketFrom').value),to=parseTicket($('ticketTo').value);
+ if(simulating&&(!from||!to)){from=1001;to=1100;$('ticketFrom').value=from;$('ticketTo').value=to}
+ return{from,to}}
+for(const id of['ticketFrom','ticketTo']){
+ $(id).oninput=()=>{const{from,to}=readTicketRange();
+  $('ticketTotal').textContent=(from&&to&&to>=from)?`共 ${to-from+1} 張抽獎券（序號 ${from}–${to}）`:'尚未設定抽獎券序號起訖'};
+ $(id).onchange=()=>{const{from,to}=readTicketRange();
+  if(from&&to&&to>=from){S.lottery.ticketFrom=from;S.lottery.ticketTo=to;save()}}}
 $('drawBtn').onclick=()=>{
+ const{from,to}=readTicketRange();
+ if(!from||!to)return alert('先輸入抽獎券序號起訖');
+ if(to<from)return alert('抽獎券序號起不能大於序號訖，請檢查');
+ S.lottery.ticketFrom=from;S.lottery.ticketTo=to;
  S.lottery.gift=$('lotGift').value.trim()||'贊助禮物';S.lottery.count=Number($('lotCount').value)||0;
- const pool=Object.values(S.participants).map(p=>p.plate).filter(p=>!S.lottery.winners.includes(p));
+ const pool=[];for(let n=from;n<=to;n++)if(!S.lottery.winners.includes(n))pool.push(n);
  const n=Math.min(4,pool.length,Math.max(0,S.lottery.count-S.lottery.winners.length));
- if(n<=0)return alert('沒有可抽的人了，或禮物份數已抽完');
+ if(n<=0)return alert('序號範圍內的抽獎券已抽完，或禮物份數已抽完');
  const picked=shuffle(pool).slice(0,n);
  let ticks=0;const iv=setInterval(()=>{ticks++;
-  document.querySelectorAll('.wheel .num').forEach(el=>el.textContent=pool[Math.floor(Math.random()*pool.length)]);
+  document.querySelectorAll('.wheel .num').forEach(el=>el.textContent=from+Math.floor(Math.random()*(to-from+1)));
   if(ticks>12){clearInterval(iv);S.lottery.winners.push(...picked);save()}},100)};
-$('lotClear').onclick=()=>{S.lottery.winners=[];save()};
+$('lotClear').onclick=()=>{if(S.lottery.winners.length&&!confirm('清除已開出的中獎序號、重新抽？'))return;S.lottery.winners=[];save()};
 // simulation (local only, never writes backend)
 function simSetup(count){simulating=true;S=emptyState();scores=[];shareIdx=0;shareSec=60;
- shuffle(ROSTER).slice(0,count).forEach(p=>S.participants[p.name]={plate:S.nextPlate++,lotteryOnly:false});
- doGroupingLocal()}
+ shuffle(ROSTER).slice(0,count).forEach(p=>S.participants[p.name]={plate:S.nextPlate++,lotteryOnly:false,confirmed:true,source:'photo'});
+ doGroupingLocal();S.phase='scoring'}
 function doGroupingLocal(){const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
  const sh=shuffle(names);S.groups=[[],[],[],[],[]];sh.forEach((n,i)=>S.groups[i%5].push(n));
  GKEYS.forEach((g,i)=>{S.pairs[g]=makePairs(S.groups[i]);S.revealed[g]=S.pairs[g].length});syncRevealFields();S.phase='grouped'}
 const SIM_GIFTS=['保溫杯','聖誕圍巾','茶包禮盒','香氛蠟燭','桌遊','咖啡豆','護手霜','筆記本'];
 function simScores(){scores=[];for(const g of GKEYS)for(const[a,b]of S.pairs[g]){
  scores.push({scorer:a,giver:b,score:15+Math.floor(Math.random()*86),gift:SIM_GIFTS[Math.floor(Math.random()*SIM_GIFTS.length)]})}}
-function simDraw(){S.lottery={gift:'模擬贊助禮物',count:8,winners:shuffle(Object.values(S.participants).map(p=>p.plate)).slice(0,4)}}
+function simDraw(){const pool=[];for(let n=1001;n<=1100;n++)pool.push(n);
+ S.lottery={gift:'模擬贊助禮物（模擬序號 1001–1100）',count:8,winners:shuffle(pool).slice(0,4),ticketFrom:1001,ticketTo:1100}}
 let lastSim='full';
 function runSim(kind){lastSim=kind;const c=Math.min(192,Math.max(10,Number($('simCount').value)||100));
  simSetup(c);
  if(kind==='full'||kind==='gift')simScores();
- if(kind==='full'||kind==='lottery')simDraw();
+ if(kind==='full'||kind==='lottery'){simDraw();S.phase='lottery'}
  if(kind==='lottery'){S.groups=[[],[],[],[],[]];S.pairs={A:[],B:[],C:[],D:[],E:[]};S.revealed={A:0,B:0,C:0,D:0,E:0};syncRevealFields();scores=[]}
  role='host';render()}
 $('simFull').onclick=()=>runSim('full');
