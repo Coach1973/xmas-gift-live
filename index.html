@@ -32,7 +32,6 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 .shorturl{text-align:center;font-size:clamp(18px,5vw,44px);font-weight:900;overflow-wrap:anywhere;line-height:1.25}
 .hidden{display:none!important}.muted{color:#666}li{margin:6px 0}
 #identity{font-weight:900;text-align:center;padding:12px;border-radius:12px;background:#e8f5e9;font-size:24px;margin-top:10px}
-.proxyBox{background:#fff8e1;border:3px dashed #ef8f00;border-radius:16px;padding:16px;margin-top:16px}
 .groupPick button{font-size:30px;padding:18px 26px;border-radius:16px}
 .proxyTag{background:#ef8f00;color:#fff;border-radius:999px;padding:1px 12px;font-weight:900}
 </style></head><body>
@@ -46,7 +45,7 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <button data-role="leader" class="roleBtn">👥 組長頁面</button>
 <button data-role="host" class="roleBtn red">🎤 主持人／主辦單位頁面</button>
 <button data-role="screen" class="roleBtn gold">📺 投影大螢幕</button></div>
-<p class="muted">報到發號的人工輸入只在主持人／主辦單位頁面，由工作人員統一輸入。例外：不會掃碼的人可以找組長或主持人代打分數。</p></section>
+<p class="muted">報到發號的人工輸入只在主持人／主辦單位頁面，由工作人員統一輸入。評分只有下面「公開評分」一處，大家都在那裡打。</p></section>
 
 <section class="card"><h2>📱 掃碼進場</h2><div class="qr"><img alt="掃碼進場 QR Code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbwAAAG8AQMAAACffoKcAAAABlBMVEURERH////YdsArAAACDUlEQVR42u2cUWrEMAxERS/g+9/SN3DZxpbGMvsTCvLHC0vZZvN+wjAZyXJsvDu6AQICAgJ+A82PNj4fMz3/XPac98tG/7GXByDgy+OjyTaVO4Uq4n9+Oi9Dq4BVWnVTnf+2Py91g23DLXf9yl0FLNZqOjOf/mgV8FZf3Z74JtaKVgGvyaufh36Xkkr1TF4FLNdq6gN8+9AHAKzWqh7RCvCO1kqte7OLuwpYlle98HcjjQzQPabO72gVsMxXpwJNayvtBswiq1NbAVbnVfVSCagRBqTmQquA5VqdmlxnvGEVrrsuQKuAhRkgl1GaBzy1GloFrPfVeND76pW7qzQBltNyVwErayuvnvKKgOeBcF3uKmCFr7Y8IrhFAlnDQquA5b6aC/9jZnXru6JVwMK1AJlU8bCa3HUPCdxVwApfTYl0lVqbkveyC60CVmk172pZa1X+N5ItvgpYmAFMlqW6pUiwqZfaCvAGrQ4dTUlVP/utAC/qA6S9ADq5qq5LBgAsr61ivEq3BJ7FF/OrgIUZoOVRq5RUo9HamLUGLM4Ax3J/mlTBVwFvqa3cNnMroOed12gVsDYD6EqrvrwidrO2oZNXaBWwPK+mkj+aV2K89AEAb3nvShqyOjYGolXAW/oA4+i1+sWsWwFek1fzQ3/fOBBLBmgV8II+gJ7cVmAH86uAxVrlRcqAgICA/wf+Av48YeL+L6/8AAAAAElFTkSuQmCC"></div>
 <div class="shorturl">event.bymyway.com/curated/xmas-gift-live</div>
@@ -76,14 +75,8 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <p style="text-align:center" id="pairProgress"></p>
 <div style="text-align:center"><button class="red" id="nextPair" style="font-size:30px;padding:18px 34px">下一個 ▶</button>
 <button class="gray" id="prevPair">◀ 上一個</button></div>
-<div class="proxyBox"><h3>🙋 代打分數（組長幫忙）</h3>
-<p>不會掃碼的人，拿禮物找組長或主持人代打。組長在這裡幫他打，分數一樣完全公開，會標示「代打」。</p>
-<div class="row"><label>打分的人 <select id="proxyLeaderScorer"></select></label>
-<label>禮物是誰給的 <select id="proxyLeaderGiver"></select></label></div>
-<div class="row"><input id="proxyLeaderGift" placeholder="他收到的禮物是什麼（必填）" style="flex:1;min-width:220px">
-<label>分數 <input id="proxyLeaderScore" type="number" min="0" max="100" value="80" style="width:110px"></label>
-<button class="gold" id="proxyLeaderSubmit" style="font-size:24px">組長代打送出</button></div>
-<p id="proxyLeaderMsg"></p></div></div>
+<div style="text-align:center;margin-top:16px"><a href="#scoringCard"><button class="red" style="font-size:26px;padding:16px 30px">⭐ 去公開評分</button></a>
+<p>不會掃碼的人拿禮物找你，就在「公開評分」那裡幫他打，同一張表。</p></div></div>
 </section>
 
 <!-- HOST -->
@@ -115,19 +108,13 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <button class="gray" id="doReset">歸零重新開始</button></div>
 <div class="groups" id="hostGroups"></div></div>
 
-<div class="card proxyBox"><h2>🙋 代打分數（主持人幫忙）</h2>
-<p>不會掃碼的人，拿禮物找組長或主持人代打。主持人在這裡幫他打，分數一樣完全公開，會標示「代打」。</p>
-<div class="row"><label>打分的人 <select id="proxyHostScorer"></select></label>
-<label>禮物是誰給的 <select id="proxyHostGiver"></select></label></div>
-<div class="row"><input id="proxyHostGift" placeholder="他收到的禮物是什麼（必填）" style="flex:1;min-width:220px">
-<label>分數 <input id="proxyHostScore" type="number" min="0" max="100" value="80" style="width:110px"></label>
-<button class="gold" id="proxyHostSubmit" style="font-size:24px">主持人代打送出</button></div>
-<p id="proxyHostMsg"></p></div>
+<div class="card" style="text-align:center"><a href="#scoringCard"><button class="red" style="font-size:26px;padding:16px 30px">⭐ 去公開評分</button></a>
+<p>不會掃碼的人拿禮物找你，就在「公開評分」那裡幫他打，同一張表。</p></div>
 </section>
 
 <!-- SCORING -->
 <section class="card" id="scoringCard"><h2>⭐ 公開評分</h2>
-<p style="font-size:24px"><b>掃不進來？拿禮物找你的組長或主持人，他們可以幫你打分。</b></p>
+<p style="font-size:24px"><b>自己掃碼打，或不會掃碼拿禮物找組長／主持人幫你打，都在這裡打，全部公開。</b></p>
 <p>分數完全公開：誰打的、給誰的禮物、幾分、禮物是什麼，大家都看得到，就是趣味。</p>
 <div class="row"><label>我是 <select id="scorer"></select></label>
 <label>禮物是誰給的 <select id="giver"></select></label></div>
@@ -250,7 +237,7 @@ function render(){
  $('view-screen').classList.toggle('hidden',role!=='screen');
  $('lotteryControls').style.display=role==='host'?'flex':'none';
  $('identity').textContent=IDENTITY==='host'?'👑 你是主持人（可切換大螢幕／組長頁面）':IDENTITY==='leader'?'👥 你是組長（先選你是哪一組）':'⭐ 你是參加者（拆完禮物來打分數）';
- $('leaderGroupMsg').textContent='你現在是 '+curGroup+' 隊組長，叫號和代打都以 '+curGroup+' 隊為主。選錯組，點上面正確的那一組就好。';
+ $('leaderGroupMsg').textContent='你現在是 '+curGroup+' 隊組長，叫號和評分都以 '+curGroup+' 隊為主。選錯組，點上面正確的那一組就好。';
  // group tabs
  $('groupTabs').innerHTML=GKEYS.map(g=>`<button data-g="${g}" class="${g===curGroup?'on':''}">${g} 隊<br><span style="font-size:20px">${S.groups[GKEYS.indexOf(g)].length} 人</span></button>`).join('');
  document.querySelectorAll('#groupTabs button').forEach(b=>b.onclick=()=>{curGroup=b.dataset.g;try{localStorage.setItem('gift_group',curGroup)}catch(e){}render()});
@@ -283,7 +270,7 @@ function render(){
  $('counts').textContent=`名單共 ${ROSTER.length} 人＋來賓 ${guests.length} 人；參加交換 ${part} 人；有號碼牌（含只抽獎）${lot} 人`;
  // scoring selects (keep selection)
  const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
- for(const id of['scorer','giver','proxyLeaderScorer','proxyLeaderGiver','proxyHostScorer','proxyHostGiver']){const sel=$(id),v=sel.value;
+ for(const id of['scorer','giver']){const sel=$(id),v=sel.value;
   sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${plateOf(n)} 號 ${esc(n)}${groupOf(n)?'（'+groupOf(n)+'隊）':''}</option>`).join('');
   if(names.includes(v))sel.value=v}
  $('scoreList').innerHTML=scores.length?scores.map(s=>`<li><b>${esc(s.scorer)}</b> 給 <b>${esc(s.giver)}</b> 的禮物打了 <b>${s.score} 分</b>，禮物是：${esc(s.gift)}${s.proxy?` <span class="proxyTag">代打${s.proxy==='leader'?'・組長':s.proxy==='host'?'・主持人':''}</span>`:''}</li>`).join(''):'<li>還沒有人打分</li>';
@@ -331,34 +318,15 @@ $('submitScore').onclick=async()=>{
  if(!scorer||!giver)return $('scoreMsg').textContent='請先選你是誰、禮物是誰給的（要先分組發號）';
  if(!gift)return $('scoreMsg').textContent='請填收到的禮物是什麼';
  if(!(score>=0&&score<=100))return $('scoreMsg').textContent='分數要在 0 到 100 之間';
- const rec={scorer,giver,score,gift};
- if(simulating){scores.push(rec);render()}
- else{try{await api('/api/gift/score',{event:EVENT,...rec});live=true;await poll()}
-  catch(e){live=false;scores.push(rec);render()}}
- $('scoreMsg').textContent=`已送出：${scorer} 給 ${giver} 的禮物 ${score} 分（${gift}），完全公開。`;
- $('giftName').value=''};
-function autoGiver(scorerId,giverId){const me=$(scorerId).value;
- for(const g of GKEYS)for(const[a,b]of(S.pairs[g]||[])){
-  if(a===me){$(giverId).value=b;return} if(b===me){$(giverId).value=a;return}}}
-$('proxyLeaderScorer').onchange=()=>autoGiver('proxyLeaderScorer','proxyLeaderGiver');
-$('proxyHostScorer').onchange=()=>autoGiver('proxyHostScorer','proxyHostGiver');
-async function proxySubmit(prefix,proxy){
- const scorer=$(prefix+'Scorer').value,giver=$(prefix+'Giver').value,
-  gift=$(prefix+'Gift').value.trim(),score=Number($(prefix+'Score').value),msg=$(prefix+'Msg');
- if(!scorer||!giver)return msg.textContent='請先選打分的人、禮物是誰給的（要先分組發號）';
- if(!gift)return msg.textContent='請填他收到的禮物是什麼';
- if(!(score>=0&&score<=100))return msg.textContent='分數要在 0 到 100 之間';
- // proxy 欄位照送（後端可能忽略）；標籤先在本機補上顯示，後端若有存回傳就會全裝置都看得到
+ const proxy=role==='leader'?'leader':role==='host'?'host':'';
  const rec={scorer,giver,score,gift,proxy};
  if(simulating){scores.push(rec);render()}
  else{try{await api('/api/gift/score',{event:EVENT,...rec});live=true;await poll();
-   const m=scores.find(s=>s.scorer===scorer&&s.giver===giver&&s.score===score&&s.gift===gift&&!s.proxy);
-   if(m)m.proxy=proxy; else if(!scores.some(s=>s.scorer===scorer&&s.giver===giver&&s.score===score&&s.gift===gift))scores.push(rec);}
+   if(proxy){const m=scores.find(s=>s.scorer===scorer&&s.giver===giver&&s.score===score&&s.gift===gift&&!s.proxy);
+    if(m)m.proxy=proxy;render()}}
   catch(e){live=false;scores.push(rec);render()}}
- msg.textContent=`已代打送出：${scorer} 給 ${giver} 的禮物 ${score} 分（${gift}），完全公開，會標示代打。`;
- $(prefix+'Gift').value='';render()}
-$('proxyLeaderSubmit').onclick=()=>proxySubmit('proxyLeader','leader');
-$('proxyHostSubmit').onclick=()=>proxySubmit('proxyHost','host');
+ $('scoreMsg').textContent=`已送出：${scorer} 給 ${giver} 的禮物 ${score} 分（${gift}），完全公開。`;
+ $('giftName').value=''};
 $('shareStart').onclick=()=>{clearInterval(shareTimerId);shareSec=60;render();
  shareTimerId=setInterval(()=>{if(shareSec>0){shareSec--;render()}else clearInterval(shareTimerId)},1000)};
 $('shareNext').onclick=()=>{shareIdx++;shareSec=60;clearInterval(shareTimerId);render()};
