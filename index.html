@@ -169,7 +169,22 @@ if(!IDENTITY){try{if(localStorage.getItem('gift_hk')||localStorage.getItem('gift
 let serverVer=-1, serverTs=0;
 let role=IDENTITY||'guest', curGroup=(function(){try{const g=localStorage.getItem('gift_group');return['A','B','C','D','E'].includes(g)?g:'A'}catch(e){return'A'}})(), simulating=false, live=false, shareIdx=0, shareSec=60, shareTimerId=null;
 let S=emptyState(), scores=[];
-function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},phase:'checkin',lottery:{gift:'',count:0,winners:[]},nextPlate:1,updatedAt:0}}
+function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},reveal_A:0,reveal_B:0,reveal_C:0,reveal_D:0,reveal_E:0,phase:'checkin',lottery:{gift:'',count:0,winners:[]},nextPlate:1,updatedAt:0}}
+// 後端規格：揭曉進度是 state 頂層欄位 reveal_A..reveal_E（組長用 /api/gift/patch 只改自己那一欄）
+// 舊版 state.revealed{A..E} 只當讀取 fallback；寫整份 state 時兩邊都鏡像一致。
+function syncRevealFields(){for(const g of GKEYS)S['reveal_'+g]=S.revealed[g]||0}
+function normalizeState(st){const out=Object.assign(emptyState(),st||{});
+ out.revealed=Object.assign({A:0,B:0,C:0,D:0,E:0},(st&&st.revealed)||{});
+ for(const g of GKEYS){const v=st?st['reveal_'+g]:undefined;
+  if(typeof v==='number'&&isFinite(v))out.revealed[g]=v; out['reveal_'+g]=out.revealed[g]||0}
+ return out}
+function applyRemote(d){if(!d)return false;
+ const ver=(typeof d.ver==='number')?d.ver:null, ts=d.ts||0;
+ if(ver!==null&&ver<=serverVer)return false;
+ if(ver!==null)serverVer=ver; serverTs=ts;
+ if(d.state&&d.state.participants)S=normalizeState(d.state);
+ if(Array.isArray(d.scores))scores=d.scores;
+ return true}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plateOf=n=>S.participants[n]?S.participants[n].plate:'?';
@@ -188,18 +203,26 @@ async function api(path,body,auth){
 async function poll(){
  if(simulating){setConn();return}
  try{const d=await api('/api/gift/state?event='+encodeURIComponent(EVENT));live=true;
-  const ver=(d&&typeof d.ver==='number')?d.ver:null, ts=(d&&d.ts)||0;
-  const newer=ver!==null?ver>serverVer:ts>serverTs;
-  if(d&&newer){if(ver!==null)serverVer=ver;serverTs=ts;
-   if(d.state&&d.state.participants)S=Object.assign(emptyState(),d.state);
-   if(Array.isArray(d.scores))scores=d.scores;}
+  applyRemote(d);
  }catch(e){live=false}
  setConn();render();
 }
-async function save(auth){
- S.updatedAt=Date.now();render();
+async function save(){
+ // 整份寫入只有主持人（X-Host-Key）；揭曉進度鏡像 reveal_A..E 一起寫，不會洗掉組長 patch 的進度
+ // （重新分組／歸零時 revealed 已先歸零，鏡像出去的 reveal_* 自然是 0）
+ syncRevealFields();S.updatedAt=Date.now();render();
  if(simulating)return;
- try{await api('/api/gift/state',{event:EVENT,state:S},auth||'host');live=true;await poll()}
+ try{const d=await api('/api/gift/state',{event:EVENT,state:S},'host');live=true;
+  if(!applyRemote(d))await poll();render()}
+ catch(e){live=false;setConn();render()}
+}
+async function patchReveal(group,count){
+ // 組長叫號：只 patch 自己那一組的 reveal_X 欄位（X-Leader-Key，沒有就退主持人鑰匙）
+ // 五組各寫各的欄位，互不覆蓋；不要整份 POST state。
+ S.revealed[group]=count;S['reveal_'+group]=count;render();
+ if(simulating)return;
+ try{const d=await api('/api/gift/patch',{event:EVENT,key:'reveal_'+group,value:count},'leader');
+  live=true;if(!applyRemote(d))await poll();render()}
  catch(e){live=false;setConn();render()}
 }
 function groupOf(name){for(let i=0;i<5;i++)if(S.groups[i].includes(name))return GKEYS[i];return''}
@@ -284,8 +307,8 @@ function render(){
 }
 // events
 document.querySelectorAll('.roleBtn').forEach(b=>b.onclick=()=>{role=b.dataset.role;render()});
-$('nextPair').onclick=()=>{const p=S.pairs[curGroup]||[];if((S.revealed[curGroup]||0)<p.length){S.revealed[curGroup]++;save('leader')}};
-$('prevPair').onclick=()=>{if((S.revealed[curGroup]||0)>0){S.revealed[curGroup]--;save('leader')}};
+$('nextPair').onclick=()=>{const p=S.pairs[curGroup]||[];const cur=S.revealed[curGroup]||0;if(cur<p.length)patchReveal(curGroup,cur+1)};
+$('prevPair').onclick=()=>{const cur=S.revealed[curGroup]||0;if(cur>0)patchReveal(curGroup,cur-1)};
 $('search').oninput=render;
 $('addGuest').onclick=()=>{const n=$('guestName').value.trim();if(!n)return alert('請填來賓姓名');
  if(S.participants[n])return alert('這個人已經有號碼牌了');
@@ -325,6 +348,7 @@ async function proxySubmit(prefix,proxy){
  if(!scorer||!giver)return msg.textContent='請先選打分的人、禮物是誰給的（要先分組發號）';
  if(!gift)return msg.textContent='請填他收到的禮物是什麼';
  if(!(score>=0&&score<=100))return msg.textContent='分數要在 0 到 100 之間';
+ // proxy 欄位照送（後端可能忽略）；標籤先在本機補上顯示，後端若有存回傳就會全裝置都看得到
  const rec={scorer,giver,score,gift,proxy};
  if(simulating){scores.push(rec);render()}
  else{try{await api('/api/gift/score',{event:EVENT,...rec});live=true;await poll();
@@ -354,7 +378,7 @@ function simSetup(count){simulating=true;S=emptyState();scores=[];shareIdx=0;sha
  doGroupingLocal()}
 function doGroupingLocal(){const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
  const sh=shuffle(names);S.groups=[[],[],[],[],[]];sh.forEach((n,i)=>S.groups[i%5].push(n));
- GKEYS.forEach((g,i)=>{S.pairs[g]=makePairs(S.groups[i]);S.revealed[g]=S.pairs[g].length});S.phase='grouped'}
+ GKEYS.forEach((g,i)=>{S.pairs[g]=makePairs(S.groups[i]);S.revealed[g]=S.pairs[g].length});syncRevealFields();S.phase='grouped'}
 const SIM_GIFTS=['保溫杯','聖誕圍巾','茶包禮盒','香氛蠟燭','桌遊','咖啡豆','護手霜','筆記本'];
 function simScores(){scores=[];for(const g of GKEYS)for(const[a,b]of S.pairs[g]){
  scores.push({scorer:a,giver:b,score:15+Math.floor(Math.random()*86),gift:SIM_GIFTS[Math.floor(Math.random()*SIM_GIFTS.length)]})}}
@@ -364,7 +388,7 @@ function runSim(kind){lastSim=kind;const c=Math.min(192,Math.max(10,Number($('si
  simSetup(c);
  if(kind==='full'||kind==='gift')simScores();
  if(kind==='full'||kind==='lottery')simDraw();
- if(kind==='lottery'){S.groups=[[],[],[],[],[]];S.pairs={A:[],B:[],C:[],D:[],E:[]};S.revealed={A:0,B:0,C:0,D:0,E:0};scores=[]}
+ if(kind==='lottery'){S.groups=[[],[],[],[],[]];S.pairs={A:[],B:[],C:[],D:[],E:[]};S.revealed={A:0,B:0,C:0,D:0,E:0};syncRevealFields();scores=[]}
  role='host';render()}
 $('simFull').onclick=()=>runSim('full');
 $('simGift').onclick=()=>runSim('gift');
