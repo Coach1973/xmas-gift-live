@@ -514,7 +514,9 @@ async function submitCheckin(lotteryOnly){
  try{const d=await api('/api/gift/checkin',{event:EVENT,name,giftNo:giftNo||null,lotteryOnly:!!lotteryOnly});
   live=true;
   if(d&&d.ok===false){await poll();render();
-   $('checkinMsg').textContent=d.error==='plate_taken'?('⚠️ 禮物編號 '+giftNo+' 已被 '+(d.owner||'別人')+' 登記了，請確認貼紙編號，或找工作人員處理。還沒報到成功。'):d.error==='plate_mismatch'?('⚠️ 你登記的禮物編號是 '+(d.plate??'')+'，跟輸入的不一樣，請確認貼紙編號，或找工作人員處理。還沒報到成功。'):'⚠️ 系統沒有接受這次報到，請找工作人員處理。還沒報到成功。';
+   $('checkinMsg').textContent=d.error==='plate_taken'
+    ?`⚠️ 禮物編號 ${giftNo} 號已經登記給 ${d.owner||'別人'} 了。請確認編號，或拿禮物找工作人員處理。`
+    :`⚠️ ${name} 登記的號碼是 ${d.plate} 號，跟你輸入的禮物編號 ${giftNo} 號不一樣。請再看一次禮物上的編號，或拿禮物找工作人員確認，先不要重複登記。`;
    return}
   if(!applyRemote(d))await poll();render();
   $('checkinMsg').textContent=checkinSuccessText(plan)}
@@ -531,8 +533,7 @@ async function flushPending(){
  try{let list=pendingCheckins();const keep=[];
   for(const x of list){
    if(x.event!==EVENT){keep.push(x);continue}
-   try{const d=await api('/api/gift/checkin',{event:x.event,name:x.name,giftNo:x.giftNo||null,lotteryOnly:!!x.lotteryOnly});
-    if(d&&d.ok===false){const el=$('checkinMsg');if(el)el.textContent='⚠️ 剛才送出的報到被系統退回（禮物編號可能已被別人登記），請找工作人員確認。還沒報到成功。'}}
+   try{await api('/api/gift/checkin',{event:x.event,name:x.name,giftNo:x.giftNo||null,lotteryOnly:!!x.lotteryOnly})}
    catch(e){keep.push(x)}}
   savePending(keep);renderPending()}
  finally{flushingPending=false}}
