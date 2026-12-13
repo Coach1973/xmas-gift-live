@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>交換禮物輪盤｜1–36 號</title>
+<title>抽獎輪盤｜只抽號碼牌</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,#7b1020,#b71c1c 55%,#2e7d32);color:#fff;min-height:100vh;text-align:center;padding:24px}
 h1{font-size:clamp(32px,6vw,64px);margin:8px 0}.sub{font-size:clamp(18px,3vw,28px);opacity:.95}
@@ -10,7 +10,7 @@ button{font-size:clamp(26px,5vw,44px);font-weight:900;padding:18px 54px;border:0
 button:disabled{opacity:.5}.small{font-size:18px;padding:10px 26px;background:#fff}
 #history{max-width:1000px;margin:28px auto;font-size:clamp(18px,3vw,26px);line-height:1.7;text-align:left;background:rgba(0,0,0,.25);border-radius:18px;padding:18px 26px}
 </style></head><body>
-<h1>🎄 交換禮物輪盤</h1><div class="sub" id="info">1–36 號，每次搖出 4 個號碼，搖過的不重複</div>
+<h1>🎁 抽獎輪盤</h1><div class="sub" id="info">每次搖出 4 個號碼牌，依左到右領台前 4 份獎品，搖過的不重複</div>
 <div id="cards"></div>
 <button id="spin">🎡 搖號</button><br><br><button class="small" id="reset">重新開始</button>
 <div id="history"></div>
@@ -18,9 +18,9 @@ button:disabled{opacity:.5}.small{font-size:18px;padding:10px 26px;background:#f
 const NAMES={"18": "何冠忻", "14": "余婉綺", "12": "吳幸芳", "26": "張淑貞", "32": "彭韻錚", "19": "怡蘭", "2": "林惠雯", "15": "林治政", "31": "楊安琪", "3": "江玉婷", "23": "王佩茹", "30": "王淑燕", "35": "王炳傑", "5": "王道平", "6": "簡妏軒", "24": "羅秀靖", "4": "羅純燕", "21": "蕭伊媚", "10": "蘇慧雯佩君", "27": "蘇雅汾", "17": "許姵君", "16": "許珮琪", "7": "詹瑜珍", "36": "謝東東", "20": "邱惠婷", "11": "邱愛蘭", "22": "邱秀金", "34": "郝振平", "28": "郭晏蓁", "1": "陳佩君", "29": "陳欣如", "9": "陳芊卉", "13": "顏妙青", "33": "馮麗真", "25": "黃士恒", "8": "黃琴雅"};
 let pool=Array.from({length:36},(_,i)=>i+1),round=0,hist=[];
 const $=id=>document.getElementById(id);
-function renderCards(nums){$('cards').innerHTML=nums.map(n=>`<div class="card"><div class="num">${n}</div><div class="who">${NAMES[n]||''} 號</div></div>`).join('')}
+function renderCards(nums){$('cards').innerHTML=nums.map((n,i)=>`<div class="card"><div style="font-size:22px;font-weight:800;color:#2e7d32">台前第 ${i+1} 份</div><div class="num">${n}</div><div class="who">${NAMES[n]||''}</div></div>`).join('')}
 function renderHist(){$('history').innerHTML=hist.map((h,i)=>`第 ${i+1} 次：`+h.map(n=>n+' 號 '+(NAMES[n]||'')).join('、')).join('<br>');
- $('info').textContent=pool.length?`還剩 ${pool.length} 個號碼沒搖`:'36 個號碼全部搖完了，交換完畢 🎉';}
+ $('info').textContent=pool.length?`還剩 ${pool.length} 個號碼沒搖`:'36 個號碼全部搖完了，抽獎完畢 🎉';}
 renderCards([1,2,3,4].map(()=> '?'));document.querySelectorAll('.who').forEach(e=>e.textContent='');
 $('spin').onclick=()=>{
  if(!pool.length)return;$('spin').disabled=true;let ticks=0;
