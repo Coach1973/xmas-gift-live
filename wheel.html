@@ -1,33 +1,43 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>抽獎輪盤｜只抽號碼牌</title>
+<title>抽獎輪盤｜抽獎券序號</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,#7b1020,#b71c1c 55%,#2e7d32);color:#fff;min-height:100vh;text-align:center;padding:24px}
-h1{font-size:clamp(32px,6vw,64px);margin:8px 0}.sub{font-size:clamp(18px,3vw,28px);opacity:.95}
-#cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:36px auto;max-width:1200px}
-.card{background:#fff;color:#b71c1c;border-radius:24px;padding:28px 18px;width:min(240px,42vw);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.num{font-size:clamp(64px,12vw,120px);font-weight:900;line-height:1}.who{font-size:clamp(22px,4vw,36px);font-weight:800;color:#333;margin-top:10px}
+h1{font-size:clamp(32px,6vw,64px);margin:8px 0}.sub{font-size:clamp(17px,2.6vw,26px);opacity:.95;line-height:1.6}
+#cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:34px auto;max-width:1300px}
+.card{background:#fff;color:#b71c1c;border-radius:24px;padding:26px 14px;width:min(280px,44vw);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.order{font-size:22px;font-weight:800;color:#2e7d32}.num{font-size:clamp(34px,6vw,58px);font-weight:900;line-height:1.25;word-break:break-all}
 button{font-size:clamp(26px,5vw,44px);font-weight:900;padding:18px 54px;border:0;border-radius:999px;background:#ffd54f;color:#7b1020;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 button:disabled{opacity:.5}.small{font-size:18px;padding:10px 26px;background:#fff}
-#history{max-width:1000px;margin:28px auto;font-size:clamp(18px,3vw,26px);line-height:1.7;text-align:left;background:rgba(0,0,0,.25);border-radius:18px;padding:18px 26px}
+input{font-size:22px;padding:8px 12px;border-radius:12px;border:0;width:150px;text-align:center;font-weight:800}
+#history{max-width:1100px;margin:28px auto;font-size:clamp(17px,2.8vw,25px);line-height:1.7;text-align:left;background:rgba(0,0,0,.25);border-radius:18px;padding:18px 26px}
 </style></head><body>
-<h1>🎁 抽獎輪盤</h1><div class="sub" id="info">每次搖出 4 個號碼牌，依左到右領台前 4 份獎品，搖過的不重複</div>
+<h1>🎁 抽獎輪盤</h1>
+<div class="sub">抽獎券序號抽獎，每次搖出 4 張，依左到右領台前 4 份獎品<br>
+第一本 G8548316–G8548350（35 張）＋第二本 G8548258–G8548300（43 張）＋第三本 295203 起<br>
+第三本最後發出號碼：<input id="cutoff" type="number" value="295212" min="295203" max="295249"> <span id="poolInfo"></span></div>
 <div id="cards"></div>
 <button id="spin">🎡 搖號</button><br><br><button class="small" id="reset">重新開始</button>
 <div id="history"></div>
 <script>
-const NAMES={"18": "何冠忻", "14": "余婉綺", "12": "吳幸芳", "26": "張淑貞", "32": "彭韻錚", "19": "怡蘭", "2": "林惠雯", "15": "林治政", "31": "楊安琪", "3": "江玉婷", "23": "王佩茹", "30": "王淑燕", "35": "王炳傑", "5": "王道平", "6": "簡妏軒", "24": "羅秀靖", "4": "羅純燕", "21": "蕭伊媚", "10": "蘇慧雯佩君", "27": "蘇雅汾", "17": "許姵君", "16": "許珮琪", "7": "詹瑜珍", "36": "謝東東", "20": "邱惠婷", "11": "邱愛蘭", "22": "邱秀金", "34": "郝振平", "28": "郭晏蓁", "1": "陳佩君", "29": "陳欣如", "9": "陳芊卉", "13": "顏妙青", "33": "馮麗真", "25": "黃士恒", "8": "黃琴雅"};
-let pool=Array.from({length:36},(_,i)=>i+1),round=0,hist=[];
+let pool=[],hist=[];
 const $=id=>document.getElementById(id);
-function renderCards(nums){$('cards').innerHTML=nums.map((n,i)=>`<div class="card"><div style="font-size:22px;font-weight:800;color:#2e7d32">台前第 ${i+1} 份</div><div class="num">${n}</div><div class="who">${NAMES[n]||''}</div></div>`).join('')}
-function renderHist(){$('history').innerHTML=hist.map((h,i)=>`第 ${i+1} 次：`+h.map(n=>n+' 號 '+(NAMES[n]||'')).join('、')).join('<br>');
- $('info').textContent=pool.length?`還剩 ${pool.length} 個號碼沒搖`:'36 個號碼全部搖完了，抽獎完畢 🎉';}
-renderCards([1,2,3,4].map(()=> '?'));document.querySelectorAll('.who').forEach(e=>e.textContent='');
-$('spin').onclick=()=>{
- if(!pool.length)return;$('spin').disabled=true;let ticks=0;
- const iv=setInterval(()=>{renderCards(Array.from({length:4},()=>1+Math.floor(Math.random()*36)));ticks++;
-  if(ticks>14){clearInterval(iv);
-   const picked=[];for(let i=0;i<4&&pool.length;i++){picked.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
-   round++;hist.push(picked);renderCards(picked);renderHist();$('spin').disabled=false;
-   if(!pool.length)$('spin').textContent='🎉 全部搖完';}},90);};
-$('reset').onclick=()=>{pool=Array.from({length:36},(_,i)=>i+1);round=0;hist=[];renderHist();$('spin').disabled=false;$('spin').textContent='🎡 搖號';renderCards(['?','?','?','?']);document.querySelectorAll('.who').forEach(e=>e.textContent='');};
+function buildPool(){pool=[];
+ for(let i=8548316;i<=8548350;i++)pool.push('G'+i);
+ for(let i=8548258;i<=8548300;i++)pool.push('G'+i);
+ const cut=Math.min(295249,Math.max(295202,parseInt($('cutoff').value)||295202));
+ for(let i=295203;i<=cut;i++)pool.push(String(i));
+ $('poolInfo').textContent='（抽獎池共 '+pool.length+' 張）';}
+function renderCards(nums){$('cards').innerHTML=nums.map((n,i)=>`<div class="card"><div class="order">台前第 ${i+1} 份</div><div class="num">${n}</div></div>`).join('')}
+function renderHist(){$('history').innerHTML=hist.map((h,i)=>'第 '+(i+1)+' 次：'+h.join('、')).join('<br>');}
+function resetAll(){buildPool();hist=[];renderHist();renderCards(['?','?','?','?']);$('spin').disabled=false;$('spin').textContent='🎡 搖號';}
+$('cutoff').onchange=resetAll;
+$('spin').onclick=()=>{if(!pool.length)return;$('spin').disabled=true;$('cutoff').disabled=true;let t=0;
+ const iv=setInterval(()=>{renderCards(Array.from({length:4},()=>pool[Math.floor(Math.random()*pool.length)]||'?'));t++;
+  if(t>14){clearInterval(iv);const picked=[];
+   for(let i=0;i<4&&pool.length;i++)picked.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+   hist.push(picked);renderCards(picked);renderHist();$('spin').disabled=false;
+   $('poolInfo').textContent='（還剩 '+pool.length+' 張沒抽）';
+   if(!pool.length)$('spin').textContent='🎉 全部抽完';}},90);};
+$('reset').onclick=()=>{$('cutoff').disabled=false;resetAll();};
+resetAll();
 </script></body></html>
