@@ -150,7 +150,9 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <div class="card"><h2>🎬 活動階段（大螢幕會顯示現在做什麼）</h2><div class="row" id="phaseBtns"></div>
 <p class="muted">照順序按：報到中 → 已分組 → 交換中 → 評分中 → 最低分分享 → 抽獎。遲到的人任何階段都能補登記，會自動進人數最少的那一組。</p></div>
 <div class="card"><h2>🎲 分組</h2><div class="row">
-<button class="red" id="doGroup">隨機分 5 組＋配對</button>
+<label style="font-weight:900">分幾組 <select id="groupCountSel"><option value="0">自動建議</option><option value="1">1 組</option><option value="2">2 組</option><option value="3">3 組</option><option value="4">4 組</option><option value="5">5 組</option></select></label>
+<span id="groupCountInfo" style="font-weight:900"></span></div><div class="row">
+<button class="red" id="doGroup">隨機分組＋配對</button>
 <button class="gold" id="doRegroup">重新分組（用目前名單）</button>
 <button class="gray" id="doReset">歸零重新開始</button></div>
 <div class="groups" id="hostGroups"></div></div>
@@ -183,6 +185,9 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <p>抽獎依買來的抽獎券<b>印刷序號</b>抽，只認序號、不認人；<b>每一本先填「發到截止號碼」</b>（現場實際發到哪一號，截止號之後沒發出去的號碼不會出現在抽獎裡）。先離開的人把存根聯留給朋友，誰拿存根聯誰領獎。沒參加交換禮物的人簽到時自動登記抽獎，不用掃碼確認。</p>
 <div class="row" id="lotteryControls"><input id="lotGift" placeholder="贊助禮物名稱">
 <label>共 <input id="lotCount" type="number" min="1" value="8" style="width:100px"> 份</label>
+<div style="width:100%"><label style="font-weight:900">獎品清單（一行一種：禮物名稱|份數|贊助者，照順序抽；多份分開抽給不同人，不想分開就把份數改 1、名稱寫成一組）</label><br>
+<textarea id="prizeQueue" rows="8" style="width:100%;font-size:18px"></textarea>
+<div id="prizeQueueInfo" style="font-weight:900"></div></div>
 <div class="row" style="width:100%"><label style="font-weight:900"><input type="checkbox" id="book0Active" data-book="0"> 第一本，先發這本</label>
 <label>字首 <input id="book0Prefix" data-book="0" placeholder="例如 G" style="width:70px"></label>
 <label>序號起 <input id="book0From" data-book="0" type="number" min="1" style="width:140px"></label>
@@ -203,9 +208,9 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <span id="book2Count" style="font-weight:900"></span></div>
 <span id="ticketTotal" style="font-weight:900"></span>
 <button class="red" id="drawBtn" style="font-size:26px">四個輪盤同時開獎</button>
-<button class="gray" id="lotClear">清除中獎、重新抽</button></div>
+<button class="gray" id="lotClear">第二輪抽獎：清除中獎、重新抽</button></div>
 <div class="wheels" id="wheels"></div>
-<h3>中獎名單</h3><ul id="winnerList"></ul>
+<h3>中獎名單</h3><ul id="winnerList"></ul><div id="lotteryHistory"></div>
 <p class="big">憑存根聯領獎，可代領</p></section>
 
 <footer class="card" style="text-align:center">本網頁由 Muse AI 製作<br>出品人 大樹教練</footer>
@@ -213,6 +218,8 @@ input,select{font-size:20px;padding:11px;border:2px solid #bbb;border-radius:10p
 <script>
 const ROSTER=[{"code": "A001", "name": "王道平"}, {"code": "A002", "name": "吳幸芳"}, {"code": "A003", "name": "邱靜美"}, {"code": "A004", "name": "何玲錦"}, {"code": "A005", "name": "陳麗英"}, {"code": "A006", "name": "楊安琪"}, {"code": "A007", "name": "魏金枝"}, {"code": "A008", "name": "姚書菁"}, {"code": "A009", "name": "胡美旭"}, {"code": "A010", "name": "卓文惠"}, {"code": "A011", "name": "翁甄蔤"}, {"code": "A012", "name": "張淑貞"}, {"code": "A013", "name": "蕭夙珍"}, {"code": "A014", "name": "郭美吟"}, {"code": "A015", "name": "陳欣如"}, {"code": "A016", "name": "莊玉珠"}, {"code": "A017", "name": "劉慶華"}, {"code": "A018", "name": "王淑燕"}, {"code": "A019", "name": "曾柏諺"}, {"code": "A020", "name": "蘇雅汾"}, {"code": "A021", "name": "黃莎美"}, {"code": "A022", "name": "邱惠婷"}, {"code": "A023", "name": "邱春美"}, {"code": "A024", "name": "郭玉薇"}, {"code": "A025", "name": "郭椿華"}, {"code": "A026", "name": "李翠琴"}, {"code": "A027", "name": "吳品瑩"}, {"code": "A028", "name": "王璟淳"}, {"code": "A029", "name": "蔡俊杰"}, {"code": "A030", "name": "吳雅惠"}, {"code": "A031", "name": "陳佩君"}, {"code": "A032", "name": "邱秀金"}, {"code": "A033", "name": "蕭伊媚"}, {"code": "A034", "name": "黃淳鈺"}, {"code": "A035", "name": "黃琴雅"}, {"code": "A036", "name": "林榮發"}, {"code": "A037", "name": "郭冠毅"}, {"code": "A038", "name": "姜美英"}, {"code": "A039", "name": "陳慧芸"}, {"code": "A040", "name": "陳郁青"}, {"code": "A041", "name": "陳冠伶"}, {"code": "A042", "name": "羅純燕"}, {"code": "A043", "name": "簡妏軒"}, {"code": "A044", "name": "許晴雯"}, {"code": "A045", "name": "劉上維"}, {"code": "A046", "name": "何冠忻"}, {"code": "A047", "name": "郭晏蓁"}, {"code": "A048", "name": "許佑全"}, {"code": "A049", "name": "彭韻錚"}, {"code": "A050", "name": "戴郁玫"}, {"code": "B001", "name": "李春慧"}, {"code": "B002", "name": "蔡怡甄"}, {"code": "B003", "name": "陳秋娟"}, {"code": "B004", "name": "余婉綺"}, {"code": "B005", "name": "蔡筱薇"}, {"code": "B006", "name": "游景雯"}, {"code": "B007", "name": "邵婷雯"}, {"code": "B008", "name": "龔秀賢"}, {"code": "B009", "name": "許山本美道子"}, {"code": "B010", "name": "湯馥瑄"}, {"code": "B011", "name": "黃家祥"}, {"code": "B012", "name": "楊森"}, {"code": "B013", "name": "蔡麗青"}, {"code": "B014", "name": "吳采璇"}, {"code": "B015", "name": "謝念均"}, {"code": "B016", "name": "潘皓瑋"}, {"code": "B017", "name": "陳郁勻"}, {"code": "B018", "name": "陳心瑜"}, {"code": "B019", "name": "盧怡臻"}, {"code": "B020", "name": "郭俸忠"}, {"code": "B021", "name": "陳宗成"}, {"code": "B022", "name": "侯秀樺"}, {"code": "B023", "name": "洪如亭"}, {"code": "B024", "name": "薛富農"}, {"code": "B025", "name": "鄭雅尹"}, {"code": "B026", "name": "陳湘云"}, {"code": "B027", "name": "黃三豪"}, {"code": "B028", "name": "蘇芸萱"}, {"code": "B029", "name": "黃鈺婷"}, {"code": "B030", "name": "蘇芷筠"}, {"code": "B031", "name": "莊央姍"}, {"code": "B032", "name": "施伯宜"}, {"code": "B033", "name": "陳香水"}, {"code": "B034", "name": "郭怡蘭"}, {"code": "B035", "name": "王炳傑"}, {"code": "B036", "name": "侯玉玲"}, {"code": "B037", "name": "鄧淑芳"}, {"code": "B038", "name": "邱鈺雯"}, {"code": "B039", "name": "王佩茹"}, {"code": "B040", "name": "楊霖欣"}, {"code": "B041", "name": "王素鑾"}, {"code": "B042", "name": "邱麗仙"}, {"code": "B043", "name": "許鈺蘋"}, {"code": "B044", "name": "高懿萱"}, {"code": "B045", "name": "鄭雅真"}, {"code": "B046", "name": "黃凰綺"}, {"code": "B047", "name": "黃雅玲"}, {"code": "B048", "name": "謝百琪"}, {"code": "B049", "name": "鄭淑華"}, {"code": "B050", "name": "黃于庭"}, {"code": "B051", "name": "陳玉倖"}, {"code": "B052", "name": "林昱萱"}, {"code": "B053", "name": "王品涵"}, {"code": "B054", "name": "王碧蓉"}, {"code": "B055", "name": "吳郁萱"}, {"code": "B056", "name": "鍾岑書"}, {"code": "B057", "name": "王嘉蕾"}, {"code": "B058", "name": "李凰琴"}, {"code": "B059", "name": "馮麗真"}, {"code": "B060", "name": "柯子亙"}, {"code": "B061", "name": "王家駿"}, {"code": "B062", "name": "安桉"}, {"code": "B063", "name": "吳運書"}, {"code": "B064", "name": "王信宏"}, {"code": "B065", "name": "陳姉宜"}, {"code": "B066", "name": "張莉雪"}, {"code": "B067", "name": "張焜皓"}, {"code": "B068", "name": "李晶苹"}, {"code": "B069", "name": "葉承霖"}, {"code": "B070", "name": "陳煒慈"}, {"code": "B071", "name": "吳芷妍"}, {"code": "B072", "name": "曾悅慈"}, {"code": "B073", "name": "施幸妤"}, {"code": "B074", "name": "鄭琬夷"}, {"code": "B075", "name": "尤瑋芸"}, {"code": "B076", "name": "鄭詒薰"}, {"code": "B077", "name": "林憲鴻"}, {"code": "B078", "name": "曾順邦"}, {"code": "B079", "name": "李伊真"}, {"code": "B080", "name": "甘苡萱"}, {"code": "B081", "name": "陳芊卉"}, {"code": "B082", "name": "宋盈蓁"}, {"code": "B083", "name": "黃建升"}, {"code": "B084", "name": "林麗香"}, {"code": "B085", "name": "黃富媚"}, {"code": "B086", "name": "李佳育"}, {"code": "B087", "name": "陳品雅"}, {"code": "B088", "name": "朱嘉儀"}, {"code": "B089", "name": "黃友甯"}, {"code": "B090", "name": "葛湘渝"}, {"code": "B091", "name": "范淳詠"}, {"code": "B092", "name": "姜韋安"}, {"code": "B093", "name": "江玉婷"}, {"code": "B094", "name": "陳沛岺"}, {"code": "B095", "name": "林惠雯"}, {"code": "B096", "name": "曾智美"}, {"code": "B097", "name": "楊孟薰"}, {"code": "B098", "name": "陳孟珩"}, {"code": "B099", "name": "劉曉琳"}, {"code": "B100", "name": "邱錦秀"}, {"code": "B101", "name": "王佑文"}, {"code": "B102", "name": "林泓丞"}, {"code": "B103", "name": "金巧玲"}, {"code": "B104", "name": "楊志芳"}, {"code": "B105", "name": "吳泰良"}, {"code": "B106", "name": "郭怡淳"}, {"code": "B107", "name": "顏妙青"}, {"code": "B108", "name": "孫熙閑"}, {"code": "B109", "name": "薛郁慧"}, {"code": "B110", "name": "羅秀靖"}, {"code": "B111", "name": "許珮琪"}, {"code": "B112", "name": "許毓玲"}, {"code": "B113", "name": "王語蓁"}, {"code": "B114", "name": "徐翬伶"}, {"code": "B115", "name": "森岡彩侑"}, {"code": "B116", "name": "詹瑜珍"}, {"code": "B117", "name": "林治政"}, {"code": "B118", "name": "邱愛蘭"}, {"code": "B119", "name": "鄭淳珊"}, {"code": "B120", "name": "吳奕萱"}, {"code": "B121", "name": "許姵君"}, {"code": "B122", "name": "方姿惠"}, {"code": "B123", "name": "蘇慧雯"}, {"code": "B124", "name": "杜佩真"}, {"code": "B125", "name": "許琇雅"}, {"code": "B126", "name": "李妍羲"}, {"code": "B127", "name": "陳雅琪"}, {"code": "B128", "name": "陳宛妘"}, {"code": "B129", "name": "黃品絃"}, {"code": "B130", "name": "陳安妮"}, {"code": "B131", "name": "張如君"}, {"code": "B132", "name": "黃麟珍"}, {"code": "B133", "name": "蘇于倫"}, {"code": "B134", "name": "薛雅萍"}, {"code": "B135", "name": "林洧緹"}, {"code": "B136", "name": "鍾穗蘭"}, {"code": "B137", "name": "方蓓"}, {"code": "B138", "name": "林文靜"}, {"code": "B139", "name": "吳瑄芸"}, {"code": "B140", "name": "許芮綺"}, {"code": "B141", "name": "蕭意臻"}, {"code": "B142", "name": "林睿柔"}];
 const EVENT=new URLSearchParams(location.search).get('event')||'xmas-gift-1213', GKEYS=['A','B','C','D','E'];
+function activeKeys(){const c=Math.min(5,Math.max(1,(typeof S!=='undefined'&&S.groupCount)||5));return GKEYS.slice(0,c)}
+function recommendedGroups(n){if(n<12)return 1;return Math.min(5,Math.max(2,Math.ceil(n/14)))}
 // keys arrive via URL hash (e.g. #hk=...&lk=...) and are stored only on this device
 let IDENTITY='';
 (function(){try{const h=new URLSearchParams(location.hash.replace(/^#/,''));const hk=h.get('hk'),lk=h.get('lk');
@@ -242,17 +249,20 @@ function bookSerials(books,exclude){const out=[],ex=new Set((exclude||[]).map(St
   const end=bookIssuedTo(b);
   for(let n=b.from;n<=end;n++){const serial=(b.prefix||'')+n;if(!ex.has(serial))out.push(serial)}}
  return out}
-function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},reveal_A:0,reveal_B:0,reveal_C:0,reveal_D:0,reveal_E:0,phase:'checkin',lottery:{gift:'',count:0,winners:[],books:defaultBooks()},nextPlate:1,updatedAt:0}}
+const DEFAULT_PRIZES=[['多特瑞舒緩霜1條',1,'黃士恆'],['柑橘護手霜',3,'黃士恆'],['薄荷滾珠瓶1瓶',1,'黃士恆'],['薰衣草滾珠瓶1瓶',1,'黃士恆'],['灃滿健康酵素1瓶',1,'灃滿農場'],['灃滿強健酵素1瓶',1,'灃滿農場'],['灃滿水果酵素1瓶',1,'灃滿農場'],['仟登能量雙1瓶',1,'謝扉榆'],['赤崁糖',3,'吳易隆'],['面膜+營養食品',1,'王可柔'],['營養食品',2,'李珊珊'],['香氛禮盒1盒',1,'黃聖佑'],['老石雞肉鬆禮盒',1,'王誼評'],['鴻達醬油一組',1,'王聖凱'],['彩虹麵',3,'白歆瑜'],['密封盒一組',1,'陳佩君'],['馬克杯一組',1,'何金治'],['尤揚茶莊禮盒一組',1,'陳清玉'],['【依洛嘉】SBIR典藏台南肌秘面膜禮盒一盒',1,'寧家榮'],['新百祿燕窩禮盒一盒',1,'林意書'],['立馬吃一鍋洗髮精一瓶',1,'楊建群'],['優淨馬賽皂液',2,'廖騏徹'],['艾多美濕紙巾一箱',1,'陳佩君'],['朝和生醫靈芝膠囊',3,'王佑文'],['溫體魔術師',2,'陳泱寯'],['白葡萄酒1瓶',1,'高正一']];
+function defaultPrizeText(){return DEFAULT_PRIZES.map(x=>x.join('|')).join('\n')}
+function parsePrizes(text){const out=[];for(const line of String(text||'').split(/\n/)){const t=line.trim();if(!t)continue;const[a,b,c]=t.split('|').map(x=>(x||'').trim());const n=Math.max(0,Math.floor(Number(b))||0);for(let i=0;i<n;i++)out.push(a+(c?'（贊助：'+c+'）':''))}return out}
+function emptyState(){return{participants:{},groups:[[],[],[],[],[]],pairs:{A:[],B:[],C:[],D:[],E:[]},revealed:{A:0,B:0,C:0,D:0,E:0},reveal_A:0,reveal_B:0,reveal_C:0,reveal_D:0,reveal_E:0,phase:'checkin',groupCount:5,lottery:{gift:'',count:0,winners:[],winnerPrizes:[],prizeQueueText:defaultPrizeText(),history:[],books:defaultBooks()},nextPlate:1,updatedAt:0}}
 // 後端規格：揭曉進度是 state 頂層欄位 reveal_A..reveal_E（組長用 /api/gift/patch 只改自己那一欄）
 // 舊版 state.revealed{A..E} 只當讀取 fallback；寫整份 state 時兩邊都鏡像一致。
 function syncRevealFields(){for(const g of GKEYS)S['reveal_'+g]=S.revealed[g]||0}
 function normalizeState(st){const out=Object.assign(emptyState(),st||{});
  out.lottery=Object.assign({gift:'',count:0,winners:[]},(st&&st.lottery)||{});
  if(!Array.isArray(out.lottery.winners))out.lottery.winners=[];
- out.lottery.winners=out.lottery.winners.map(String);
+ out.lottery.winners=out.lottery.winners.map(String);if(!Array.isArray(out.lottery.winnerPrizes))out.lottery.winnerPrizes=[];out.lottery.winnerPrizes=out.lottery.winnerPrizes.map(String);if(typeof out.lottery.prizeQueueText!=='string'||!out.lottery.prizeQueueText.trim())out.lottery.prizeQueueText=defaultPrizeText();if(!Array.isArray(out.lottery.history))out.lottery.history=[];
  out.lottery.books=normBooks((st&&st.lottery)||{});
  delete out.lottery.ticketFrom;delete out.lottery.ticketTo;
- out.revealed=Object.assign({A:0,B:0,C:0,D:0,E:0},(st&&st.revealed)||{});
+ out.revealed=Object.assign({A:0,B:0,C:0,D:0,E:0},(st&&st.revealed)||{});out.groupCount=Math.min(5,Math.max(1,out.groupCount||5));if(!Array.isArray(out.groups))out.groups=[[],[],[],[],[]];while(out.groups.length<5)out.groups.push([]);
  for(const g of GKEYS){const v=st?st['reveal_'+g]:undefined;
   if(typeof v==='number'&&isFinite(v))out.revealed[g]=v; out['reveal_'+g]=out.revealed[g]||0}
  return out}
@@ -277,7 +287,7 @@ function scoreProgress(g){const total=teamMembers(g).length;
 function joinSmallestGroup(name){ // 遲到補進：已分組後新加入者進人數最少組，配對排最後，不動已揭曉進度
  const p=S.participants[name];if(!p||p.lotteryOnly||groupOf(name))return'';
  if(!S.groups.some(gr=>gr.length))return'';
- let idx=0;S.groups.forEach((gr,i)=>{if(gr.length<S.groups[idx].length)idx=i});
+ let idx=0;S.groups.slice(0,activeKeys().length).forEach((gr,i)=>{if(gr.length<S.groups[idx].length)idx=i});
  const g=GKEYS[idx],mate=S.groups[idx][0];
  S.groups[idx].push(name);
  if(mate)S.pairs[g].push([name,mate]);
@@ -310,7 +320,7 @@ async function save(){
  // （重新分組／歸零時 revealed 已先歸零，鏡像出去的 reveal_* 自然是 0）
  syncRevealFields();S.updatedAt=Date.now();render();
  if(simulating)return;
- try{const d=await api('/api/gift/state',{event:EVENT,state:S},'host');live=true;
+ try{const d=await api('/api/gift/state',{event:EVENT,state:{...S,groups:S.groups.slice(0,activeKeys().length)}},'host');live=true;
   if(!applyRemote(d))await poll();render()}
  catch(e){live=false;setConn();render()}
 }
@@ -334,9 +344,11 @@ function doGrouping(){const names=Object.keys(S.participants).filter(n=>!S.parti
  const pending=names.filter(n=>S.participants[n].plate==null).length;
  if(pending&&!confirm('還有 '+pending+' 人已登記有帶禮物、但未領禮物編號（沒掃碼確認）。照樣分組嗎？他們之後掃碼輸入編號即可對號。'))return;
  if((scores.length||GKEYS.some(g=>(S.revealed[g]||0)>0))&&!confirm('已經開始叫號／評分了，重新分組會洗掉配對和叫號進度（分數還在，但隊別會變）。確定重新分組？'))return;
+ const sel=$('groupCountSel'),chosen=sel?Number(sel.value):0;
+ S.groupCount=chosen>=1&&chosen<=5?chosen:recommendedGroups(names.length);
  const sh=shuffle(names);S.groups=[[],[],[],[],[]];
- sh.forEach((n,i)=>S.groups[i%5].push(n));
- GKEYS.forEach((g,i)=>{S.pairs[g]=makePairs(S.groups[i]);S.revealed[g]=0});
+ sh.forEach((n,i)=>S.groups[i%S.groupCount].push(n));
+ GKEYS.forEach((g,i)=>{S.pairs[g]=i<S.groupCount?makePairs(S.groups[i]):[];S.revealed[g]=0});
  S.phase='grouped';save()}
 function toggle(name,lotteryOnly){
  const ex=S.participants[name];
@@ -364,8 +376,14 @@ function render(){
  document.querySelectorAll('#phaseBtns button').forEach(b=>b.onclick=()=>{S.phase=b.dataset.phase;save()});
  $('identity').textContent=IDENTITY==='host'?'👑 你是主持人（可切換大螢幕／組長頁面）':IDENTITY==='leader'?'👥 你是組長（先選你是哪一組）':'⭐ 你是參加者（拆完禮物來打分數）';
  $('leaderGroupMsg').textContent='你現在是 '+curGroup+' 隊組長，叫號和評分都以 '+curGroup+' 隊為主。選錯組，點上面正確的那一組就好。';
+ // group count info: 貼紙編號最大號 vs 已確認人數交叉核對
+ const exNames=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
+ const plates=exNames.map(n=>S.participants[n].plate).filter(v=>v!=null);
+ const maxPlate=plates.length?Math.max(...plates):0;
+ const rec=recommendedGroups(exNames.length);
+ const gcInfo=$('groupCountInfo');if(gcInfo)gcInfo.textContent='交換人數 '+exNames.length+' 人（已確認編號 '+plates.length+' 人、最大編號 '+maxPlate+' 號）・建議分 '+rec+' 組（每組約 '+Math.ceil(exNames.length/Math.max(1,rec))+' 人）'+(maxPlate&&plates.length!==maxPlate?'・⚠️ 編號有缺號，請核對貼紙':'');
  // group tabs
- $('groupTabs').innerHTML=GKEYS.map(g=>`<button data-g="${g}" class="${g===curGroup?'on':''}">${g} 隊<br><span style="font-size:20px">${S.groups[GKEYS.indexOf(g)].length} 人</span></button>`).join('');
+ $('groupTabs').innerHTML=activeKeys().map(g=>`<button data-g="${g}" class="${g===curGroup?'on':''}">${g} 隊<br><span style="font-size:20px">${S.groups[GKEYS.indexOf(g)].length} 人</span></button>`).join('');
  document.querySelectorAll('#groupTabs button').forEach(b=>b.onclick=()=>{curGroup=b.dataset.g;scoreTeam=curGroup;scoreReset=true;try{localStorage.setItem('gift_group',curGroup)}catch(e){}render()});
  const pairs=S.pairs[curGroup]||[], rev=S.revealed[curGroup]||0;
  if(!pairs.length){$('pairBig').textContent='還沒分組，請等主持人分組';$('pairProgress').textContent=''}
@@ -374,7 +392,7 @@ function render(){
   $('pairBig').innerHTML=`<span class="plate">${plateOf(a)} 號</span> ${esc(a)} ⇄ <span class="plate">${plateOf(b)} 號</span> ${esc(b)}`;
   $('pairProgress').textContent=`${curGroup} 隊進度 ${Math.min(rev,pairs.length)} / ${pairs.length} 組`}
  // screen + host groups
- const ghtml=GKEYS.map((g,i)=>{const lows=lowestAll(g),pr=scoreProgress(g);
+ const ghtml=activeKeys().map((g,i)=>{const lows=lowestAll(g),pr=scoreProgress(g);
   const rev=Math.min(S.revealed[g]||0,(S.pairs[g]||[]).length),tot=(S.pairs[g]||[]).length;
   const pct=tot?Math.round(rev/tot*100):0;
   return`<div class="gcard" data-g="${g}"><h3>${g} 隊・${S.groups[i].length} 人</h3>
@@ -421,7 +439,7 @@ function render(){
  // scoring: 1.先選隊 2.我是誰 3.禮物是誰送的（只列該隊的人，約 20 人）
  if(scoreTeam&&!S.groups[GKEYS.indexOf(scoreTeam)].length)scoreTeam='';
  if(!scoreTeam&&role==='leader'&&S.groups[GKEYS.indexOf(curGroup)].length)scoreTeam=curGroup;
- $('scoreTeams').innerHTML=GKEYS.map((g,i)=>`<button data-st="${g}" class="${g===scoreTeam?'on':''}" ${S.groups[i].length?'':'disabled style="opacity:.4"'}>${g} 隊<br><span style="font-size:20px">${S.groups[i].length} 人</span></button>`).join('');
+ $('scoreTeams').innerHTML=activeKeys().map((g,i)=>`<button data-st="${g}" class="${g===scoreTeam?'on':''}" ${S.groups[i].length?'':'disabled style="opacity:.4"'}>${g} 隊<br><span style="font-size:20px">${S.groups[i].length} 人</span></button>`).join('');
  document.querySelectorAll('#scoreTeams button').forEach(b=>b.onclick=()=>{if(scoreTeam!==b.dataset.st){scoreTeam=b.dataset.st;scoreReset=true;render()}});
  const members=scoreTeam?S.groups[GKEYS.indexOf(scoreTeam)].filter(n=>S.participants[n]&&!S.participants[n].lotteryOnly):[];
  for(const id of['scorer','giver']){const sel=$(id),v=scoreReset?'':sel.value;
@@ -432,7 +450,7 @@ function render(){
  scoreReset=false;
  $('scoreList').innerHTML=scores.length?scores.map(s=>`<li><b>${esc(s.scorer)}</b> 給 <b>${esc(s.giver)}</b> 的禮物打了 <b>${s.score} 分</b>，禮物是：${esc(s.gift)}${s.proxy?` <span class="proxyTag">代打${s.proxy==='leader'?'・組長':s.proxy==='host'?'・主持人':''}</span>`:''}</li>`).join(''):'<li>還沒有人打分</li>';
  // lowest sharing
- const lows=GKEYS.map(g=>({g,list:lowestAll(g),pr:scoreProgress(g)})).filter(x=>x.list.length);
+ const lows=activeKeys().map(g=>({g,list:lowestAll(g),pr:scoreProgress(g)})).filter(x=>x.list.length);
  if(lows.length){const{g,list,pr}=lows[shareIdx%lows.length];
   $('lowestBig').innerHTML=`${g} 隊${pr.complete?'最低分':'暫時最低（還有 '+pr.left+' 人未打分）'}${list.length>1?'・同分 '+list.length+' 人，一起分享':''}<br>`
    +list.map(low=>`${esc(low.scorer)} 給 ${esc(low.giver)} 的禮物<br>${low.score} 分・${esc(low.gift)}`).join('<br>—<br>')}
@@ -440,9 +458,14 @@ function render(){
  $('shareTimer').textContent=String(Math.floor(shareSec/60)).padStart(2,'0')+':'+String(shareSec%60).padStart(2,'0');
  // lottery: 依抽獎券印刷序號抽，只顯示序號、不顯示名字
  const w=S.lottery.winners||[];
- $('wheels').innerHTML=[0,1,2,3].map(i=>{const serial=w[w.length-(w.length%4||4)+i];
-  return`<div class="wheel"><div class="num">${serial??'？'}</div><div>${serial?esc(S.lottery.gift||''):''}</div></div>`}).join('');
- $('winnerList').innerHTML=w.length?w.map(serial=>`<li><span class="plate">序號 ${serial}</span>・${esc(S.lottery.gift||'')}・憑存根聯領獎，可代領</li>`).join(''):'<li>還沒開獎</li>';
+ const wp=S.lottery.winnerPrizes||[];
+ $('wheels').innerHTML=[0,1,2,3].map(i=>{const idx=w.length-(w.length%4||4)+i;const serial=w[idx];
+  return`<div class="wheel"><div class="num">${serial??'？'}</div><div>${serial?esc(wp[idx]||S.lottery.gift||''):''}</div></div>`}).join('');
+ $('winnerList').innerHTML=w.length?w.map((serial,i)=>`<li><span class="plate">序號 ${serial}</span>・${esc(wp[i]||S.lottery.gift||'')}・憑存根聯領獎，可代領</li>`).join(''):'<li>還沒開獎</li>';
+ const prizes=parsePrizes(S.lottery.prizeQueueText);
+ if(document.activeElement!==$('prizeQueue'))$('prizeQueue').value=S.lottery.prizeQueueText||'';
+ $('prizeQueueInfo').textContent=prizes.length?`獎品清單共 ${prizes.length} 份，已抽 ${Math.min(w.length,prizes.length)} 份，還剩 ${Math.max(0,prizes.length-w.length)} 份${prizes[w.length]?'，下一份：'+prizes[w.length]:'，這一輪獎品已抽完'}`:'獎品清單是空的，開獎會用上面的禮物名稱和份數';
+  const hist=S.lottery.history||[];$('lotteryHistory').innerHTML=hist.length?'<h3>前面輪次中獎紀錄（第二輪可以重複中獎）</h3>'+hist.map((h,i)=>`<p>第 ${i+1} 輪：${(h.winners||[]).map((s,j)=>'序號 '+esc(s)+((h.winnerPrizes&&h.winnerPrizes[j])?'・'+esc(h.winnerPrizes[j]):(h.gift?'・'+esc(h.gift):''))).join('、')}</p>`).join(''):'';
  if($('lotGift').value!==S.lottery.gift&&document.activeElement!==$('lotGift'))$('lotGift').value=S.lottery.gift||'';
  if(document.activeElement!==$('lotCount'))$('lotCount').value=S.lottery.count||8;
  const books=S.lottery.books||defaultBooks();
@@ -514,9 +537,7 @@ async function submitCheckin(lotteryOnly){
  try{const d=await api('/api/gift/checkin',{event:EVENT,name,giftNo:giftNo||null,lotteryOnly:!!lotteryOnly});
   live=true;
   if(d&&d.ok===false){await poll();render();
-   $('checkinMsg').textContent=d.error==='plate_taken'
-    ?`⚠️ 禮物編號 ${giftNo} 號已經登記給 ${d.owner||'別人'} 了。請確認編號，或拿禮物找工作人員處理。`
-    :`⚠️ ${name} 登記的號碼是 ${d.plate} 號，跟你輸入的禮物編號 ${giftNo} 號不一樣。請再看一次禮物上的編號，或拿禮物找工作人員確認，先不要重複登記。`;
+   $('checkinMsg').textContent=d.error==='plate_taken'?('⚠️ 禮物編號 '+giftNo+' 已被 '+(d.owner||'別人')+' 登記了，請確認貼紙編號，或找工作人員處理。還沒報到成功。'):d.error==='plate_mismatch'?('⚠️ 你登記的禮物編號是 '+(d.plate??'')+'，跟輸入的不一樣，請確認貼紙編號，或找工作人員處理。還沒報到成功。'):'⚠️ 系統沒有接受這次報到，請找工作人員處理。還沒報到成功。';
    return}
   if(!applyRemote(d))await poll();render();
   $('checkinMsg').textContent=checkinSuccessText(plan)}
@@ -533,7 +554,8 @@ async function flushPending(){
  try{let list=pendingCheckins();const keep=[];
   for(const x of list){
    if(x.event!==EVENT){keep.push(x);continue}
-   try{await api('/api/gift/checkin',{event:x.event,name:x.name,giftNo:x.giftNo||null,lotteryOnly:!!x.lotteryOnly})}
+   try{const d=await api('/api/gift/checkin',{event:x.event,name:x.name,giftNo:x.giftNo||null,lotteryOnly:!!x.lotteryOnly});
+    if(d&&d.ok===false){const el=$('checkinMsg');if(el)el.textContent='⚠️ 剛才送出的報到被系統退回（禮物編號可能已被別人登記），請找工作人員確認。還沒報到成功。'}}
    catch(e){keep.push(x)}}
   savePending(keep);renderPending()}
  finally{flushingPending=false}}
@@ -580,7 +602,7 @@ $('doReset').onclick=async()=>{
  S=emptyState();scores=[];shareIdx=0;shareSec=60;render();
  if(simulating)return;
  try{await api('/api/gift/reset',{event:EVENT},'host');live=true;serverVer=-1;serverTs=0;await poll()}
- catch(e){try{await api('/api/gift/state',{event:EVENT,state:S},'host');live=true;await poll()}
+ catch(e){try{await api('/api/gift/state',{event:EVENT,state:{...S,groups:S.groups.slice(0,activeKeys().length)}},'host');live=true;await poll()}
   catch(e2){live=false;setConn();render()}}};
 $('scorer').onchange=()=>{const me=$('scorer').value;
  for(const[a,b]of(S.pairs[scoreTeam]||[])){
@@ -624,32 +646,38 @@ for(let i=0;i<3;i++)for(const part of['Active','Prefix','From','To','IssuedTo'])
  el.oninput=refreshBookTotal;
  el.onchange=()=>{const books=readBooks();refreshBookTotal();
   if(validBooks(books)){S.lottery.books=books;save()}}}
+$('prizeQueue').onchange=()=>{S.lottery.prizeQueueText=$('prizeQueue').value;save()};
 $('drawBtn').onclick=()=>{
  const books=readBooks();
  if(!books.some(b=>b.active))return alert('先勾選要抽的抽獎券本子（前兩本先發，第三本發完才勾）');
  if(!validBooks(books))return alert('勾選的本子序號沒填好：序號起不能大於序號訖，發到截止號碼要在序號起訖範圍內（全號或尾數都可以），請檢查');
  S.lottery.books=books;
- S.lottery.gift=$('lotGift').value.trim()||'贊助禮物';S.lottery.count=Number($('lotCount').value)||0;
+ S.lottery.prizeQueueText=$('prizeQueue').value;
+ const prizes=parsePrizes(S.lottery.prizeQueueText);
+ if(prizes.length){S.lottery.count=prizes.length;S.lottery.gift=prizes[S.lottery.winners.length]||'贊助禮物'}
+ else{S.lottery.gift=$('lotGift').value.trim()||'贊助禮物';S.lottery.count=Number($('lotCount').value)||0}
  const pool=bookSerials(books,S.lottery.winners);
  const n=Math.min(4,pool.length,Math.max(0,S.lottery.count-S.lottery.winners.length));
- if(n<=0)return alert('勾選本子裡的抽獎券已抽完，或禮物份數已抽完');
+ if(n<=0)return alert('這一輪已抽完。獎品還有剩、要再抽一輪：先把獎品清單改成剩下的獎品，再按「第二輪抽獎：清除中獎、重新抽」，之前中過的人可以再中；不要按整場歸零，交換禮物不受影響。');
  const picked=shuffle(pool).slice(0,n);
+ const startIdx=S.lottery.winners.length;
  let ticks=0;const iv=setInterval(()=>{ticks++;
   document.querySelectorAll('.wheel .num').forEach(el=>el.textContent=pool[Math.floor(Math.random()*pool.length)]);
-  if(ticks>12){clearInterval(iv);S.lottery.winners.push(...picked);save()}},100)};
-$('lotClear').onclick=()=>{if(S.lottery.winners.length&&!confirm('清除已開出的中獎序號、重新抽？'))return;S.lottery.winners=[];save()};
+  if(ticks>12){clearInterval(iv);if(!Array.isArray(S.lottery.winnerPrizes))S.lottery.winnerPrizes=[];picked.forEach((serial,i)=>{S.lottery.winners.push(serial);S.lottery.winnerPrizes.push(prizes[startIdx+i]||S.lottery.gift)});save()}},100)};
+$('lotClear').onclick=()=>{if(S.lottery.winners.length&&!confirm('進入第二輪抽獎？這一輪中獎名單會留作紀錄，清除後重新抽，之前中過獎的人可以再次中獎、再次領獎。交換禮物和分數不受影響。確定？'))return;if(S.lottery.winners.length){if(!Array.isArray(S.lottery.history))S.lottery.history=[];S.lottery.history.push({gift:S.lottery.gift||'',count:S.lottery.count||0,winners:[...S.lottery.winners],winnerPrizes:[...(S.lottery.winnerPrizes||[])],ts:Date.now()})}S.lottery.winners=[];S.lottery.winnerPrizes=[];save()};
 // simulation (local only, never writes backend)
 function simSetup(count){simulating=true;S=emptyState();scores=[];shareIdx=0;shareSec=60;
  shuffle(ROSTER).slice(0,count).forEach(p=>S.participants[p.name]={plate:S.nextPlate++,lotteryOnly:false,confirmed:true,source:'photo'});
  doGroupingLocal();S.phase='scoring'}
 function doGroupingLocal(){const names=Object.keys(S.participants).filter(n=>!S.participants[n].lotteryOnly);
- const sh=shuffle(names);S.groups=[[],[],[],[],[]];sh.forEach((n,i)=>S.groups[i%5].push(n));
- GKEYS.forEach((g,i)=>{S.pairs[g]=makePairs(S.groups[i]);S.revealed[g]=S.pairs[g].length});syncRevealFields();S.phase='grouped'}
+ S.groupCount=recommendedGroups(names.length);
+ const sh=shuffle(names);S.groups=[[],[],[],[],[]];sh.forEach((n,i)=>S.groups[i%S.groupCount].push(n));
+ GKEYS.forEach((g,i)=>{S.pairs[g]=i<S.groupCount?makePairs(S.groups[i]):[];S.revealed[g]=S.pairs[g].length});syncRevealFields();S.phase='grouped'}
 const SIM_GIFTS=['保溫杯','聖誕圍巾','茶包禮盒','香氛蠟燭','桌遊','咖啡豆','護手霜','筆記本'];
 function simScores(){scores=[];for(const g of GKEYS)for(const[a,b]of S.pairs[g]){
  scores.push({scorer:a,giver:b,score:15+Math.floor(Math.random()*86),gift:SIM_GIFTS[Math.floor(Math.random()*SIM_GIFTS.length)]})}}
 function simDraw(){const books=defaultBooks();
- S.lottery={gift:'模擬贊助禮物（模擬抽獎，序號照正式三本）',count:8,winners:shuffle(bookSerials(books)).slice(0,4),books}}
+ const simW=shuffle(bookSerials(books)).slice(0,4);S.lottery={gift:'模擬贊助禮物',count:parsePrizes(defaultPrizeText()).length,winners:simW,winnerPrizes:parsePrizes(defaultPrizeText()).slice(0,4),prizeQueueText:defaultPrizeText(),history:[],books}}
 let lastSim='full';
 function runSim(kind){lastSim=kind;const c=Math.min(192,Math.max(10,Number($('simCount').value)||100));
  simSetup(c);
